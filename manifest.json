@@ -1,16 +1,16 @@
 {
   "name": "Techdialect",
   "short_name": "Techdialect",
-  "description": "Nigerian Language Dataset Engine",
+  "description": "Nigerian Language Dataset Engine — a product of silabs.com.ng",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
   "theme_color": "#e85d04",
   "icons": [
     {
-      "src": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/translate.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "/assets/aistudio/silabslogo_836e8a9b.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
     }
   ]
 }

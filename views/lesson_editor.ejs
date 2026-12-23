@@ -3,7 +3,11 @@
 main{max-width:850px;margin:2rem auto;padding:1rem}section{background:white;border:1px solid #cbdbe4;padding:1.5rem;margin:1rem 0;border-radius:14px}
 label{display:block;margin:.8rem 0 .2rem;font-weight:600}input,textarea,select{box-sizing:border-box;width:100%;padding:.7rem;font:inherit}
 button{padding:.7rem 1rem;background:#005b7b;color:white;border:0;border-radius:8px;margin:.4rem;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid orange}
-small{color:#456}</style></head><body><main><a href="/learn/">← Learning</a> · <a href="/dashboard">Dashboard</a><h1>STEM Editorial Studio</h1>
+small{color:#456}
+.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #cbdbe4;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#456;flex-wrap:wrap}
+.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
+.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
+.silabs-footer a{color:#005b7b;font-weight:600;text-decoration:none}</style></head><body><main><a href="/learn/">← Learning</a> · <a href="/dashboard">Dashboard</a><h1>STEM Editorial Studio</h1>
 <p>Technical accuracy and language reviews must be completed by different assigned specialists before publication. Adult technology lessons must also include reviewed practical steps.</p>
 <% if (isAdmin) { %><p><a href="/studio/reviewers/">Manage reviewers</a></p><% } %>
 <section><h2><%= editDraft ? 'Edit your lesson draft' : 'Contribute a local-language lesson draft' %></h2>
@@ -82,4 +86,5 @@ The audio URL is not exposed to learners until independent reviews and publicati
 <form method="post" action="/studio/lessons/<%= x.id %>/publish">
 <input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Publish</button></form><% } %>
 <% } %></section><% }); %>
+<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
 </main></body></html>

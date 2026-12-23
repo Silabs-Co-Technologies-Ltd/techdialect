@@ -256,6 +256,7 @@ router.get("/badge/:username/download", (req, res) => {
     <text x="300" y="274" text-anchor="middle" fill="${badge.colour}" font-family="Segoe UI,system-ui,sans-serif" font-size="28" font-weight="900">${esc(badge.label)} Contributor</text>
     <text x="300" y="314" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,system-ui,sans-serif" font-size="22" font-weight="700">${esc(username)}</text>
     <text x="300" y="352" text-anchor="middle" fill="#9ca3af" font-family="Segoe UI,system-ui,sans-serif" font-size="16">${contrib} translation${contrib !== 1 ? "s" : ""} contributed</text>
+    <text x="300" y="392" text-anchor="middle" fill="${badge.colour}" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">A PRODUCT OF SILABS.COM.NG</text>
   </svg>`;
   res.setHeader("Content-Disposition", `attachment; filename="techdialect_badge_${username.replace(/[^\w.-]/g, "_")}.svg"`);
   res.type("image/svg+xml").send(svg);

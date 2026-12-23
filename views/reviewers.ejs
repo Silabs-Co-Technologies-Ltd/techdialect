@@ -7,7 +7,11 @@ section{background:white;border:1px solid #d8e5e9;border-radius:12px;padding:18p
 label{display:block;margin:10px 0}select,button{font:inherit;padding:10px;max-width:100%}
 button{background:#075d72;color:white;border:0;border-radius:8px;cursor:pointer}
 a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid orange;outline-offset:2px}
-small{color:#4b6870}</style></head><body><main>
+small{color:#4b6870}
+.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d8e5e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#4b6870;flex-wrap:wrap}
+.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
+.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
+.silabs-footer a{color:#075d72;font-weight:600;text-decoration:none}</style></head><body><main>
 <a href="/studio/lessons/">← Lesson editor</a><h1>Assign specialist reviewers</h1>
 <p>Only approved accounts can review scientific accuracy or language quality.
 A lesson's author cannot review it, and one reviewer cannot perform both reviews.</p>
@@ -31,4 +35,5 @@ A lesson's author cannot review it, and one reviewer cannot perform both reviews
 <strong><%= role.username %></strong> · <%= role.specialty.charAt(0).toUpperCase() + role.specialty.slice(1) %> reviewer
 <small>Assigned <%= role.granted_at %></small></section><% }); %>
 <% } else { %><p>No specialist reviewers assigned yet.</p><% } %>
+<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
 </main></body></html>

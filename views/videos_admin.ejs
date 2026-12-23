@@ -11,6 +11,10 @@ button{font:inherit;padding:10px 14px;background:#065c76;color:white;border:0;bo
 button.secondary{background:#355a6a}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 a{color:#006182}a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e9ac43;outline-offset:3px}
 .note{color:#4c6976;font-size:.9rem}
+.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d7e4e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#4c6976;flex-wrap:wrap}
+.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
+.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
+.silabs-footer a{font-weight:600;text-decoration:none}
 </style></head><body><main>
 <p><a href="/videos/">← Public video library</a> · <a href="/admin">Admin panel</a></p>
 <h1>Manage YouTube Tutorials</h1><p>Paste your YouTube video URL, choose a language and optionally connect it to a STEM lesson.
@@ -65,4 +69,5 @@ name="description" maxlength="1600" rows="2"><%= item.description %></textarea>
 </div></article>
 <% }); %>
 <% } else { %><p>No videos saved yet.</p><% } %>
+<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
 </main></body></html>

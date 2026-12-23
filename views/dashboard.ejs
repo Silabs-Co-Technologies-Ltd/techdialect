@@ -66,8 +66,8 @@ body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;font-size:
 
 <nav class="navbar navbar-dark shadow-sm py-2">
   <div class="container-lg">
-    <a href="/" style="text-decoration:none"><div><div class="brand-main"><i class="bi bi-translate me-2"></i>Tech<span>dialect</span></div>
-    <div class="brand-sub">NIGERIAN LANGUAGE DATASET ENGINE</div></div></a>
+    <a href="/" class="d-flex align-items-center gap-2" style="text-decoration:none"><span style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;flex-shrink:0;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd logo" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></span><div><div class="brand-main">Tech<span>dialect</span></div>
+    <div class="brand-sub">A PRODUCT OF SILABS.COM.NG</div></div></a>
     <div class="d-flex align-items-center gap-2 flex-wrap mt-1 mt-sm-0">
       <% if (streak > 0) { %><span class="chip streak"><i class="bi bi-fire"></i><%= streak %>d</span><% } %>
       <span class="chip goal"><i class="bi bi-bullseye"></i><%= todayC %>/<%= dailyGoal %></span>
@@ -467,6 +467,10 @@ body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;font-size:
   &nbsp;·&nbsp; <a href="#" data-bs-toggle="modal" data-bs-target="#pwModal" class="text-decoration-none text-secondary"><i class="bi bi-lock"></i> Change Password</a>
   &nbsp;·&nbsp; <a href="/docs" class="text-primary text-decoration-none fw-semibold"><i class="bi bi-code-slash"></i> API Docs</a>
   &nbsp;·&nbsp; <a href="/export_csv" class="text-success text-decoration-none fw-semibold"><i class="bi bi-download"></i> Export All</a>
+  <div class="mt-2 d-flex align-items-center justify-content-center gap-2">
+    <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;border:1px solid #dee2e6;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></span>
+    <span>A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none" style="color:#e85d04">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

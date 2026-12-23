@@ -29,8 +29,9 @@
 </style>
 </head><body>
 <div class="badge-card">
+  <div style="width:46px;height:46px;border-radius:50%;overflow:hidden;margin:0 auto .5rem;background:#fff;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd logo" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></div>
   <div class="brand">TECH<span>DIALECT</span></div>
-  <div class="motto">TECHNOLOGIA OMNIBUS</div>
+  <div class="motto">A PRODUCT OF SILABS.COM.NG · TECHNOLOGIA OMNIBUS</div>
   <% if (userPhoto) { %>
   <div style="margin:1rem 0 .5rem">
     <img src="data:image/jpeg;base64,<%= userPhoto %>"
@@ -50,7 +51,7 @@
     <% langBreakdown.forEach(function([lang, cnt]) { %><span class="lang-pill"><%= lang %>: <%= cnt %></span><% }); %>
   </div>
   <% } %>
-  <div class="url"><a href="/">techdialect</a></div>
+  <div class="url"><a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a></div>
   <div style="margin-top:.6rem">
     <a href="/badge/<%= encodeURIComponent(username) %>/download"
        style="display:inline-block;background:<%= badgeColour %>;color:#fff;

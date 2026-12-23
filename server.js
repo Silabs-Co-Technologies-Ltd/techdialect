@@ -43,6 +43,7 @@ app.use(
   })
 );
 app.use(rateLimiter(SESSION_SECRET));
+app.use(express.static(path.join(__dirname, "public")));
 
 // Mount routes matching the original Flask blueprints and app routes.
 app.use("/learn", stemRouter);
@@ -62,11 +63,16 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).send("Internal server error");
 });
 
-app.listen(PORT, HOST, () => {
-  console.log("=================================================================");
-  console.log("  TECHDIALECT  v7.0  (Node.js / Express + EJS)");
-  console.log(`  URL    : http://${HOST}:${PORT}`);
-  console.log(`  AI     : ${process.env.HF_TOKEN ? "HuggingFace API active" : "DB-only mode (set HF_TOKEN to enable AI)"}`);
-  console.log("  Store  : In-memory (data resets on container restart)");
-  console.log("=================================================================");
-});
+export default app;
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log("=================================================================");
+    console.log("  TECHDIALECT  v7.0  (Node.js / Express + EJS)");
+    console.log(`  URL    : http://${HOST}:${PORT}`);
+    console.log(`  AI     : ${process.env.HF_TOKEN ? "HuggingFace API active" : "DB-only mode (set HF_TOKEN to enable AI)"}`);
+    console.log("  Store  : In-memory (data resets on container restart)");
+    console.log("=================================================================");
+  });
+}
+
