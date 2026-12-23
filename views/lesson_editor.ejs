@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEM Editorial Studio</title><style>body{font:16px system-ui;background:#f5f9fb;color:#123;margin:0}
+main{max-width:850px;margin:2rem auto;padding:1rem}section{background:white;border:1px solid #cbdbe4;padding:1.5rem;margin:1rem 0;border-radius:14px}
+label{display:block;margin:.8rem 0 .2rem;font-weight:600}input,textarea,select{box-sizing:border-box;width:100%;padding:.7rem;font:inherit}
+button{padding:.7rem 1rem;background:#005b7b;color:white;border:0;border-radius:8px;margin:.4rem;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid orange}
+small{color:#456}</style></head><body><main><a href="/learn/">← Learning</a> · <a href="/dashboard">Dashboard</a><h1>STEM Editorial Studio</h1>
+<p>Technical accuracy and language reviews must be completed by different assigned specialists before publication. Adult technology lessons must also include reviewed practical steps.</p>
+<% if (isAdmin) { %><p><a href="/studio/reviewers/">Manage reviewers</a></p><% } %>
+<section><h2><%= editDraft ? 'Edit your lesson draft' : 'Contribute a local-language lesson draft' %></h2>
+<p>Approved contributors can draft an edition. Only the original author may edit it before publication.
+Every draft requires two independent reviewers and final administrator publication.</p>
+<form method="post" action="/studio/lessons/save">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<label for="slug">STEM lesson</label><select id="slug" name="lesson_slug">
+<% lessons.forEach(function(x) { %><option value="<%= x.slug %>" <%= editDraft && editDraft.lesson_slug === x.slug ? 'selected' : '' %>><%= x.level %> · <%= x.title %></option><% }); %></select>
+<details open><summary>English source lesson (translate, do not copy blindly)</summary>
+<h3 id="source-title"></h3><p id="source-explanation"></p>
+<h4>Original step-by-step guidance</h4><ol id="source-steps"></ol>
+<h4>Original practice activity</h4><p id="source-task"></p>
+<h4>Original question</h4><p id="source-question"></p>
+</details>
+<label for="lang">Approved language</label><select id="lang" name="language" required>
+<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= editDraft && editDraft.language === lang ? 'selected' : '' %>><%= lang %></option><% }); %></select>
+<label for="dialect">Dialect (optional)</label><input id="dialect" name="dialect" maxlength="100" value="<%= editDraft ? editDraft.dialect : '' %>">
+<label for="explain">Explanation in the selected language</label><textarea id="explain" name="explanation" maxlength="3000" required><%= editDraft ? editDraft.explanation : '' %></textarea>
+<label for="example">Local example</label><textarea id="example" name="example_text" maxlength="1000" required><%= editDraft ? editDraft.example_text : '' %></textarea>
+<label for="question">Quiz question in the selected language</label><textarea id="question" name="question" maxlength="500" required><%= editDraft ? editDraft.question : '' %></textarea>
+<label for="steps">Reviewed practical steps (one per line, required for adult lessons)</label>
+<textarea id="steps" name="steps_text" maxlength="2000" rows="4" placeholder="Describe each step in the selected language"><%= prefillSteps %></textarea>
+<label for="task">Reviewed practice activity (required for adult lessons)</label>
+<textarea id="task" name="task_text" maxlength="600" rows="2"><%= editDraft ? editDraft.task_text : '' %></textarea>
+<label for="narration">Optional recorded local-language audio URL</label>
+<input id="narration" type="url" name="audio_url" maxlength="500"
+placeholder="https://res.cloudinary.com/.../recording.mp3" value="<%= editDraft ? editDraft.audio_url : '' %>">
+<p><small>Audio is linked, not uploaded here. Use an authorized recording hosted on Cloudinary or public Vercel Blob.
+The audio URL is not exposed to learners until independent reviews and publication.</small></p>
+<label for="options">Three answer choices, one per line (first one must be correct)</label><textarea id="options" name="options" maxlength="1000" required><%= prefillOptions %></textarea>
+<button><%= editDraft ? 'Update my draft (resets reviews)' : 'Submit draft for review' %></button></form>
+<script type="application/json" id="source-lessons"><%- sourceLessonsJson %></script>
+<script>
+(function(){
+  const lessonSelect=document.getElementById('slug');
+  const data=JSON.parse(document.getElementById('source-lessons').textContent);
+  const title=document.getElementById('source-title');
+  const explanation=document.getElementById('source-explanation');
+  const steps=document.getElementById('source-steps');
+  const task=document.getElementById('source-task');
+  const question=document.getElementById('source-question');
+  function update(){
+    const current=data[lessonSelect.value];
+    if(!current)return;
+    title.textContent=current.title || '';
+    explanation.textContent=current.explanation || '';
+    task.textContent=current.task || 'Use the source lesson example.';
+    question.textContent=current.question || '';
+    steps.replaceChildren();
+    (current.steps || []).forEach(function(line){
+      const li=document.createElement('li');li.textContent=line;steps.appendChild(li);
+    });
+  }
+  lessonSelect.addEventListener('change',update);
+  update();
+})();
+</script></section>
+<% editions.forEach(function(x) { %><section><h2><%= x.lesson_slug %> · <%= x.language %></h2>
+<p><%= x.explanation %></p>
+<% if (x.steps_json && x.steps_json !== '[]') { %><h3>Practical steps for review</h3><p><%= x.steps_json %></p><% } %>
+<% if (x.task_text) { %><h3>Practice activity</h3><p><%= x.task_text %></p><% } %>
+<% if (x.audio_url) { %><p>Recorded narration URL: <a href="<%= x.audio_url %>" target="_blank" rel="noopener noreferrer">Listen for editorial review</a></p><% } %>
+<h3>Quiz</h3><p><%= x.question %> · <%= x.options_json %></p>
+<% if (!x.published_at && x.created_by === actorId) { %>
+<p><a href="/studio/lessons/?edit=<%= x.id %>">Edit my draft</a></p><% } %>
+<small>Author #<%= x.created_by %> · Technical/science: <%= x.science_reviewed_by ? 'reviewed' : 'pending' %> · Language: <%= x.language_reviewed_by ? 'reviewed' : 'pending' %> · <%= x.published_at ? 'published' : 'unpublished' %></small>
+<% if (!x.published_at) { %>
+<% if (canScience && x.created_by !== actorId && x.language_reviewed_by !== actorId && !x.science_reviewed_by) { %>
+<form method="post" action="/studio/lessons/<%= x.id %>/science">
+<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Approve science</button></form><% } %>
+<% if (canLanguage && x.created_by !== actorId && x.science_reviewed_by !== actorId && !x.language_reviewed_by) { %>
+<form method="post" action="/studio/lessons/<%= x.id %>/language">
+<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Approve language</button></form><% } %>
+<% if (isAdmin && x.science_reviewed_by && x.language_reviewed_by) { %>
+<form method="post" action="/studio/lessons/<%= x.id %>/publish">
+<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Publish</button></form><% } %>
+<% } %></section><% }); %>
+</main></body></html>

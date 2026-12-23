@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning progress | TechDialect STEM</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#193545;background:#f5f9fb;margin:0}
+main{max-width:940px;margin:0 auto;padding:24px}
+article{background:white;border:1px solid #d6e5e8;border-radius:14px;padding:20px;margin:16px 0}
+h1{font-size:clamp(1.6rem,4vw,2.3rem)}a{color:#00618b}
+a:focus-visible,button:focus-visible{outline:3px solid #d69938;outline-offset:3px}
+button{font:inherit;padding:12px;border:1px solid #c5d5d9;background:white;border-radius:10px;margin:3px;cursor:pointer}
+.primary{background:#00667f;color:white;border-color:#00667f}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #dfe7eb}
+.scroll{overflow-x:auto}.muted{color:#446372}caption{text-align:left;color:#446372;margin-bottom:10px}
+</style></head><body><main>
+<p><a href="/learn/">← Learning pathways</a></p>
+<h1>Learning progress on this device</h1>
+<p class="muted">A private, local snapshot of practice activity. No names, student IDs, or scores are transmitted to TechDialect.
+Use separate devices or browser profiles for different learners.</p>
+<article><h2>Progress summary</h2>
+<p id="report-summary" role="status" aria-live="polite">Reading saved local practice...</p>
+<button id="download-progress" type="button" class="primary">Export anonymous CSV report</button>
+<button id="reset-device-progress" type="button">Clear local progress</button>
+</article>
+<% pathways.forEach(function(path) { %>
+<article><h2><%= path.title %></h2><div class="scroll"><table>
+<caption><%= path.level %> · <%= path.lesson_slugs.length %> starter lessons</caption>
+<thead><tr><th scope="col">Subject and lesson</th><th scope="col">Practice status</th><th scope="col">Correct / attempts</th></tr></thead>
+<tbody>
+<% path.lesson_slugs.forEach(function(slug) {
+  const lesson = lessonMap[slug]; %>
+<tr data-report-row data-slug="<%= slug %>" data-title="<%= lesson.title %>"
+  data-level="<%= lesson.level %>" data-subject="<%= lesson.subject %>">
+<td><%= lesson.subject %> · <a href="/learn/<%= slug %>"><%= lesson.title %></a></td>
+<td data-report-status>Not practiced</td><td data-report-score>0 / 0</td>
+</tr>
+<% }); %>
+</tbody></table></div></article>
+<% }); %>
+<p class="muted">These values count one question per completed practice attempt and should not be treated as an examination or verified school performance report.</p>
+<script src="/learn/progress.js" defer></script>
+</main></body></html>

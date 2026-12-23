@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="csrf-token" content="<%= csrf %>">
+<title>Techdialect — Contact Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>body{background:#f5f7ff;font-family:'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.card{border:none;border-radius:1rem;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:2rem;max-width:520px;width:100%;}
+.brand{font-weight:800;color:#1a1a2e;}.brand span{color:#e85d04;}</style></head><body>
+<div class="card">
+  <div class="mb-4 text-center"><div class="brand fs-4"><i class="bi bi-envelope me-2"></i>Tech<span>dialect</span></div>
+  <p class="text-muted small mt-1">Send a message to the Techdialect admin team</p></div>
+  <% flashes.forEach(function(f) { %><div class="alert alert-<%= f.category %> py-2 small"><%= f.message %></div><% }); %>
+  <form method="POST" action="/contact">
+    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+    <div class="mb-3"><label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+    <input type="text" name="subject" class="form-control" placeholder="e.g. Bug report, Feature request, Language question" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+    <textarea name="body" class="form-control" rows="5" placeholder="Describe your message…" required></textarea></div>
+    <div class="alert alert-light py-2 small border"><i class="bi bi-person me-1"></i>Sending as: <strong><%= username %></strong></div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary fw-semibold flex-grow-1"><i class="bi bi-send me-2"></i>Send Message</button>
+      <a href="/dashboard" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div></body></html>

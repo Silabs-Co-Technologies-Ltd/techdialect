@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="csrf-token" content="<%= csrf %>">
+<title>Techdialect Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body{background:#f5f7ff;font-family:'Segoe UI',system-ui,sans-serif;}
+.navbar{background:linear-gradient(135deg,#1a1a2e,#16213e)!important;}
+.brand{font-weight:800;color:#fff;font-size:1.1rem;}.brand span{color:#e85d04;}
+.card{border:none;border-radius:.9rem;box-shadow:0 2px 14px rgba(0,0,0,.07);}
+.card-header{border-radius:.9rem .9rem 0 0!important;font-weight:600;}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;}
+td{vertical-align:middle!important;font-size:.85rem;}
+.msg-body{font-size:.83rem;color:#374151;max-width:400px;white-space:pre-wrap;}
+</style></head><body>
+<nav class="navbar navbar-dark shadow-sm py-2 mb-4">
+  <div class="container">
+    <span class="brand"><i class="bi bi-shield-lock me-2"></i>Tech<span>dialect</span> Admin</span>
+    <div>
+      <a href="/dashboard" class="btn btn-outline-light btn-sm me-2"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+      <a href="/admin/videos/" class="btn btn-outline-light btn-sm me-2"><i class="bi bi-camera-video me-1"></i>Manage Videos</a>
+      <a href="/studio/reviewers/" class="btn btn-outline-light btn-sm me-2"><i class="bi bi-person-check me-1"></i>Reviewers</a>
+      <form method="POST" action="/logout" class="d-inline">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+      </form>
+    </div>
+  </div>
+</nav>
+<div class="container pb-5">
+  <% flashes.forEach(function(f) { %>
+    <div class="alert alert-<%= f.category %> alert-dismissible fade show py-2 small"><%= f.message %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  <% }); %>
+  <div class="row g-4">
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header bg-warning text-dark"><i class="bi bi-person-exclamation me-2"></i>Pending Approvals <span class="badge bg-dark ms-2"><%= pendingUsers.length %></span></div>
+        <div class="card-body p-0">
+          <% if (pendingUsers.length) { %>
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light"><tr><th>Username</th><th>Email</th><th>Registered</th><th></th></tr></thead>
+            <tbody><% pendingUsers.forEach(function(u) { %>
+              <tr><td class="fw-semibold"><%= u.username %></td><td class="text-muted"><%= u.email %></td><td class="text-muted small"><%= u.created_at.slice(0, 10) %></td>
+              <td>
+                <form method="POST" action="/admin/approve/<%= u.id %>" class="d-inline"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-success btn-sm">Approve</button></form>
+                <form method="POST" action="/admin/reject/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-danger btn-sm">Reject</button></form>
+              </td></tr>
+            <% }); %></tbody>
+          </table>
+          <% } else { %><div class="text-center py-4 text-muted small"><i class="bi bi-check-circle fs-2 d-block mb-2 text-success"></i>No pending approvals.</div><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header bg-info text-white"><i class="bi bi-globe2 me-2"></i>Language Proposals <span class="badge bg-white text-dark ms-2"><%= pendingLangs.length %> pending</span></div>
+        <div class="card-body p-0">
+          <% if (pendingLangs.length) { %>
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light"><tr><th>Language</th><th>NLLB Code</th><th>Proposed by</th><th></th></tr></thead>
+            <tbody><% pendingLangs.forEach(function(l) { %>
+              <tr><td class="fw-semibold"><%= l.name %></td><td><code><%= l.nllb_code || '—' %></code></td><td class="text-muted small"><%= l.proposer || 'system' %></td>
+              <td>
+                <form method="POST" action="/admin/approve_lang/<%= l.id %>" class="d-inline"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-success btn-sm">Approve</button></form>
+                <form method="POST" action="/admin/reject_lang/<%= l.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-danger btn-sm">Reject</button></form>
+              </td></tr>
+            <% }); %></tbody>
+          </table>
+          <% } else { %><div class="text-center py-4 text-muted small"><i class="bi bi-check-circle fs-2 d-block mb-2 text-success"></i>No pending language proposals.</div><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span><i class="bi bi-envelope me-2"></i>User Messages
+          <% if (unreadCount > 0) { %><span class="badge bg-warning text-dark ms-2"><%= unreadCount %> unread</span><% } %></span>
+          <div class="d-flex gap-2">
+            <a href="/admin/messages/export" class="btn btn-light btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+            <form method="POST" action="/admin/messages/mark_all_read" class="d-inline">
+              <input type="hidden" name="csrf_token" value="<%= csrf %>">
+              <button class="btn btn-outline-light btn-sm">Mark all read</button>
+            </form>
+            <form method="POST" action="/admin/messages/clear_old" class="d-inline">
+              <input type="hidden" name="csrf_token" value="<%= csrf %>">
+              <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete messages older than 7 days?')"><i class="bi bi-trash me-1"></i>Clear old (7d+)</button>
+            </form>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <% if (messagesList.length) { %>
+          <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light sticky-top"><tr><th>From</th><th>Subject</th><th>Message</th><th>Sent</th><th>Status</th></tr></thead>
+              <tbody><% messagesList.forEach(function(m) { %>
+                <tr class="<%= m.read_at ? '' : 'table-warning' %>">
+                  <td class="fw-semibold"><%= m.username || '?' %></td>
+                  <td><%= m.subject %></td>
+                  <td><div class="msg-body"><%= m.body.slice(0, 120) %><%= m.body.length > 120 ? '…' : '' %></div></td>
+                  <td class="text-muted small"><%= m.created_at.slice(0, 16).replace('T', ' ') %></td>
+                  <td><% if (m.read_at) { %><span class="badge bg-secondary">Read</span>
+                  <% } else { %><form method="POST" action="/admin/messages/read/<%= m.id %>" class="d-inline"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-success btn-sm py-0">Mark read</button></form><% } %></td>
+                </tr>
+              <% }); %></tbody>
+            </table>
+          </div>
+          <% } else { %><div class="text-center py-4 text-muted small"><i class="bi bi-inbox fs-2 d-block mb-2"></i>No messages yet.</div><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-secondary text-white">
+          <i class="bi bi-shield-check me-2"></i>Translation Review Queue
+          <span class="badge bg-warning text-dark ms-2"><%= pendingTranslations.length %> pending</span>
+        </div>
+        <div class="card-body p-0">
+          <% if (pendingTranslations.length) { %>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light"><tr><th>English</th><th>Translation</th><th>Language</th><th>Contributor</th><th>Added</th><th></th></tr></thead>
+              <tbody><% pendingTranslations.forEach(function(t) { %>
+                <tr>
+                  <td class="fw-semibold"><%= t.english_text %></td>
+                  <td><%= t.local_text %></td>
+                  <td><span class="badge bg-light text-dark"><%= t.target_lang %></span></td>
+                  <td class="text-muted small"><%= t.contributor || 'unknown' %></td>
+                  <td class="text-muted small"><%= t.created_at.slice(0, 16).replace('T', ' ') %></td>
+                  <td>
+                    <form method="POST" action="/admin/translations/<%= t.id %>/approve" class="d-inline"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-success btn-sm py-0">Approve</button></form>
+                    <form method="POST" action="/admin/translations/<%= t.id %>/reject" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-danger btn-sm py-0">Reject</button></form>
+                  </td>
+                </tr>
+              <% }); %></tbody>
+            </table>
+          </div>
+          <% } else { %><div class="text-center py-4 text-muted small"><i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>No pending translations.</div><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-dark text-white"><i class="bi bi-people me-2"></i>All Users</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light"><tr><th>#</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Contributions</th><th>Badge</th></tr></thead>
+              <tbody><% allUsers.forEach(function(u) {
+                const badge = userBadges[u.id] || { emoji: '—', label: '' }; %>
+                <tr>
+                  <td class="text-muted"><%= u.id %></td><td class="fw-semibold"><%= u.username %></td>
+                  <td class="text-muted"><%= u.email %></td>
+                  <td>
+                    <%= u.role %>
+                    <% if (u.role === 'user') { %>
+                      <form method="POST" action="/admin/promote/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-danger btn-sm py-0" style="font-size:.65rem;">Promote</button></form>
+                    <% } else if (u.role === 'admin' && u.username !== defaultAdminUsername) { %>
+                      <form method="POST" action="/admin/demote/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-secondary btn-sm py-0" style="font-size:.65rem;">Demote</button></form>
+                    <% } %>
+                  </td>
+                  <td><span class="badge <%= u.approved ? 'bg-success' : 'bg-warning text-dark' %>"><%= u.approved ? 'Active' : 'Pending' %></span></td>
+                  <td class="text-muted small"><%= u.created_at.slice(0, 10) %></td>
+                  <td class="text-muted"><%= userContrib[u.id] || 0 %></td>
+                  <td><span style="font-size:.82rem;font-weight:600"><%= badge.emoji %> <%= badge.label %></span></td>
+                </tr>
+              <% }); %></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-translate me-2"></i>All Languages</span>
+          <a href="/languages/propose" class="btn btn-light btn-sm"><i class="bi bi-plus me-1"></i>Add Language</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light"><tr><th>#</th><th>Name</th><th>NLLB Code</th><th>Status</th><th>Proposed by</th><th>Terms</th></tr></thead>
+              <tbody><% allLangs.forEach(function(l) { %>
+                <tr><td class="text-muted"><%= l.id %></td><td class="fw-semibold"><%= l.name %></td>
+                <td><code><%= l.nllb_code || '—' %></code></td>
+                <td><span class="badge <%= l.approved ? 'bg-success' : 'bg-warning text-dark' %>"><%= l.approved ? 'Live' : 'Pending' %></span></td>
+                <td class="text-muted small"><%= l.proposer || 'system' %></td>
+                <td class="text-muted"><%= langCounts[l.name] || 0 %></td></tr>
+              <% }); %></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEM Reviewer Assignments | TechDialect</title>
+<style>body{font:16px system-ui;background:#f6fafc;color:#19323c;margin:0}
+main{max-width:850px;margin:2rem auto;padding:16px}
+section{background:white;border:1px solid #d8e5e9;border-radius:12px;padding:18px;margin:12px 0}
+label{display:block;margin:10px 0}select,button{font:inherit;padding:10px;max-width:100%}
+button{background:#075d72;color:white;border:0;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid orange;outline-offset:2px}
+small{color:#4b6870}</style></head><body><main>
+<a href="/studio/lessons/">← Lesson editor</a><h1>Assign specialist reviewers</h1>
+<p>Only approved accounts can review scientific accuracy or language quality.
+A lesson's author cannot review it, and one reviewer cannot perform both reviews.</p>
+<section><form method="post" action="/studio/reviewers/update">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<label for="person">Approved contributor</label>
+<select id="person" name="user_id" required>
+<% users.forEach(function(u) { %><option value="<%= u.id %>"><%= u.username %></option><% }); %>
+</select>
+<label for="specialty">Review specialty</label>
+<select id="specialty" name="specialty">
+<option value="science">Science accuracy</option>
+<option value="language">Language quality</option></select>
+<label for="decision">Change</label>
+<select id="decision" name="decision"><option value="grant">Grant permission</option>
+<option value="revoke">Revoke permission</option></select>
+<button type="submit">Update permission</button></form></section>
+<h2>Current assignments</h2>
+<% if (assignments.length) { %>
+<% assignments.forEach(function(role) { %><section>
+<strong><%= role.username %></strong> · <%= role.specialty.charAt(0).toUpperCase() + role.specialty.slice(1) %> reviewer
+<small>Assigned <%= role.granted_at %></small></section><% }); %>
+<% } else { %><p>No specialist reviewers assigned yet.</p><% } %>
+</main></body></html>

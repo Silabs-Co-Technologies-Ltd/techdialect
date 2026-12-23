@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage STEM Videos | TechDialect</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#183545;background:#f5f9fb;margin:0}
+main{max-width:980px;margin:auto;padding:24px}h1{font-size:clamp(1.5rem,4vw,2.2rem)}
+article{background:white;border:1px solid #d7e4e9;border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 5px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #abc2cc;border-radius:9px;box-sizing:border-box;width:100%}
+button{font:inherit;padding:10px 14px;background:#065c76;color:white;border:0;border-radius:9px;cursor:pointer}
+button.secondary{background:#355a6a}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+a{color:#006182}a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e9ac43;outline-offset:3px}
+.note{color:#4c6976;font-size:.9rem}
+</style></head><body><main>
+<p><a href="/videos/">← Public video library</a> · <a href="/admin">Admin panel</a></p>
+<h1>Manage YouTube Tutorials</h1><p>Paste your YouTube video URL, choose a language and optionally connect it to a STEM lesson.
+New videos stay as drafts until explicitly published.</p>
+<% flashes.forEach(function(f) { %><p role="status"><%= f.message %></p><% }); %>
+<article><h2>Add a tutorial</h2>
+<form method="post" action="/admin/videos/create">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<label for="new-title">Tutorial title</label><input id="new-title" name="title" maxlength="140" required>
+<label for="new-url">YouTube video URL</label><input id="new-url" name="youtube_url" type="url"
+placeholder="https://www.youtube.com/watch?v=..." required>
+<label for="new-description">Description</label><textarea id="new-description" name="description" maxlength="1600" rows="3"></textarea>
+<label for="new-language">Language</label><select id="new-language" name="language" required>
+<% languages.forEach(function(lang) { %><option value="<%= lang %>"><%= lang %></option><% }); %></select>
+<label for="new-lesson">Related STEM lesson (optional)</label><select id="new-lesson" name="lesson_slug">
+<option value="">General tutorial</option>
+<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>"><%= lesson.level %> · <%= lesson.title %></option><% }); %>
+</select><p><button type="submit">Save tutorial draft</button></p>
+</form></article>
+<h2>Saved tutorials</h2>
+<% if (videos.length) { %>
+<% videos.forEach(function(item) { %>
+<article><h3><%= item.title %></h3>
+<p class="note">Status: <strong><%= item.status %></strong> · ID: <%= item.video_id %> · <%= item.language %></p>
+<form method="post" action="/admin/videos/<%= item.id %>/edit">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<label for="title-<%= item.id %>">Title</label><input id="title-<%= item.id %>" name="title" maxlength="140"
+value="<%= item.title %>" required>
+<label for="url-<%= item.id %>">YouTube URL</label><input id="url-<%= item.id %>" type="url" name="youtube_url"
+value="https://www.youtube.com/watch?v=<%= item.video_id %>" required>
+<label for="desc-<%= item.id %>">Description</label><textarea id="desc-<%= item.id %>"
+name="description" maxlength="1600" rows="2"><%= item.description %></textarea>
+<label for="lang-<%= item.id %>">Language</label><select id="lang-<%= item.id %>" name="language">
+<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= item.language === lang ? 'selected' : '' %>><%= lang %></option><% }); %>
+</select>
+<label for="lesson-<%= item.id %>">Related lesson</label><select id="lesson-<%= item.id %>" name="lesson_slug">
+<option value="">General tutorial</option>
+<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>" <%= item.lesson_slug === lesson.slug ? 'selected' : '' %>><%= lesson.level %> · <%= lesson.title %></option><% }); %></select>
+<p><button type="submit">Save changes (return to draft)</button></p>
+</form>
+<div class="row">
+<% if (item.status !== 'published') { %>
+<form method="post" action="/admin/videos/<%= item.id %>/visibility">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<input type="hidden" name="status" value="published"><button type="submit">Publish</button>
+</form><% } %>
+<% if (item.status === 'published') { %>
+<form method="post" action="/admin/videos/<%= item.id %>/visibility">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<input type="hidden" name="status" value="hidden"><button type="submit" class="secondary">Unpublish</button>
+</form><% } %>
+</div></article>
+<% }); %>
+<% } else { %><p>No videos saved yet.</p><% } %>
+</main></body></html>

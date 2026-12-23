@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Studio | TechDialect</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6fafc;color:#1b2e39;margin:0}
+main{max-width:840px;margin:24px auto;padding:16px}article{background:white;border:1px solid #d7e6e9;border-radius:14px;padding:22px;margin:12px 0}
+input,textarea,select,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #afc4d0;width:100%;box-sizing:border-box}
+label{display:block;margin:15px 0 5px;font-weight:600}button{background:#006a7c;color:white;border:0;cursor:pointer;margin-top:12px}
+button:focus-visible,a:focus-visible{outline:3px solid #df9a33;outline-offset:3px}
+small{color:#4f6873}.pill{font-size:.8rem;background:#edf4f6;border-radius:6px;padding:4px 8px}
+.actions{display:flex;gap:10px}.actions form{flex:1}
+</style></head><body><main>
+<a href="/learn/">← STEM lessons</a> · <a href="/dashboard">Dashboard</a><h1>Language Data Studio</h1>
+<p>Contribute Nigerian-language translations. All submissions enter a review queue and are not automatically published as verified data.</p>
+<% flashes.forEach(function(f) { %><article role="status"><%= f.message %></article><% }); %>
+<% if (isAdmin) { %>
+<h2>Pending review (<%= rows.length %>)</h2>
+<% if (rows.length) { %>
+<% rows.forEach(function(item) { %>
+<article><span class="pill"><%= item.language %><% if (item.dialect) { %> · <%= item.dialect %><% } %></span>
+<h3><%= item.english_text %> → <%= item.local_text %></h3>
+<p><%= item.context %></p><small>Source: <%= item.source_note %> · Contributor #<%= item.contributor_id %></small>
+<div class="actions">
+<form method="post" action="/data/review/<%= item.id %>">
+<input type="hidden" name="csrf_token" value="<%= csrf %>"><input type="hidden" name="decision" value="approved">
+<button type="submit">Approve</button></form>
+<form method="post" action="/data/review/<%= item.id %>">
+<input type="hidden" name="csrf_token" value="<%= csrf %>"><input type="hidden" name="decision" value="rejected">
+<button type="submit">Reject</button></form></div></article>
+<% }); %>
+<% } else { %><article>No pending submissions.</article><% } %>
+<h2>Approved, awaiting publication</h2>
+<% if (approved.length) { %>
+<% approved.forEach(function(item) { %>
+<article><span class="pill"><%= item.language %></span>
+<p><strong><%= item.english_text %></strong> → <%= item.local_text %></p>
+<form method="post" action="/data/publish/<%= item.id %>">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<button type="submit">Publish reviewed term</button></form></article>
+<% }); %>
+<% } else { %><article>No approved terms awaiting publication.</article><% } %>
+<% } else { %>
+<article><h2>Submit a translation</h2>
+<form method="post" action="/data/submit">
+<input type="hidden" name="csrf_token" value="<%= csrf %>">
+<label for="english">English STEM term</label><input id="english" name="english_text" maxlength="250" required>
+<label for="local">Translation in your language</label><input id="local" name="local_text" maxlength="500" required>
+<label for="language">Language</label><select id="language" name="language" required>
+<% languages.forEach(function(lang) { %><option value="<%= lang %>"><%= lang %></option><% }); %></select>
+<label for="dialect">Dialect / regional variety (optional)</label><input id="dialect" name="dialect" maxlength="100">
+<label for="context">How is this term used?</label><textarea id="context" name="context" maxlength="1000" required></textarea>
+<label for="source">Source or community attribution</label><input id="source" name="source_note" maxlength="300" required>
+<p><small>Submit only material you have the right to share. Do not include private information about other people.</small></p>
+<button type="submit">Submit for review</button>
+</form></article><% } %>
+</main></body></html>

@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= pageTitle %> | TechDialect STEM</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#182b3a;background:#f5f9fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:840px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px;flex-wrap:wrap}
+select,button{font:inherit}select{padding:10px;border-radius:8px;margin:6px}form button{padding:10px;border:0;border-radius:8px;background:#006887;color:white;cursor:pointer}label{display:block;margin-top:16px}
+a{color:#005c86}a:focus-visible,button:focus-visible{outline:3px solid #e38b25;outline-offset:3px}
+article,.card{background:white;border:1px solid #d7e4e9;border-radius:16px;padding:22px;margin:12px 0}
+h1{font-size:clamp(1.6rem,4vw,2.4rem)}.muted{color:#486476}.tag{font-size:.85rem;color:#306078}
+.option{display:block;width:100%;padding:14px;border:1px solid #c8d6dd;background:#fff;border-radius:10px;text-align:left;margin:9px 0;cursor:pointer;font-size:1rem}
+.option:hover{background:#edf7fa}.option.correct{border-color:#25754a;background:#e6f6ec}.option.incorrect{border-color:#9f4d40;background:#fcece9}
+.note{border-left:4px solid #e5a14a;padding:10px 14px;background:#fffaec}
+.progress-indicator{display:block;color:#285f49;font-weight:600}
+.reset-progress{border:1px solid #b4cad1;border-radius:8px;padding:8px 12px;background:#fff;margin:6px 0 16px;cursor:pointer}
+ol{padding-left:1.7rem;line-height:1.7}li{margin:9px 0}
+.audio-load{padding:12px 18px;background:#095f70;color:white;border:0;border-radius:10px;cursor:pointer}
+audio{width:100%;margin-top:10px;max-width:100%}
+.video-placeholder{padding:24px;border:0;background:#18394c;color:white;border-radius:12px;cursor:pointer;min-height:140px;width:100%;font:inherit}
+[data-video-player] iframe{aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
+</style></head><body><main class="wrap">
+<header><strong><a href="/" style="text-decoration:none;color:inherit">TechDialect STEM</a></strong><nav><a href="/learn/">School STEM</a> · <a href="/learn/adults">Adult Tech Learning</a> · <a href="/learn/progress">Progress</a> · <a href="/videos/">Video Tutorials</a></nav><small id="network-status" role="status" aria-live="polite"></small></header>
+<% if (lesson) { %>
+<article data-lesson-detail="<%= lesson.slug %>"><p class="tag"><%= lesson.subject %> · <%= lesson.level %></p><h1><%= lesson.title %></h1>
+<h2><%= lesson.concept %></h2><p><%= lesson.explanation %></p>
+<% if (lesson.steps) { %>
+<section class="card" aria-label="Practical step-by-step activity"><h2>Practice step by step</h2>
+<ol><% lesson.steps.forEach(function(step) { %><li><%= step %></li><% }); %></ol>
+<h3>Try this on your device</h3><p><%= lesson.task %></p>
+<p class="muted">Practice with fictional or non-sensitive details. Do not share a password, PIN or OTP.</p>
+</section>
+<% } %>
+<form method="get"><label for="language"><%= lesson.level === 'Adult Education' ? 'Language for this technology lesson' : 'Reviewed terminology language' %></label>
+<select name="language" id="language">
+<option value="">English only</option>
+<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option><% }); %>
+</select><button type="submit">Show available reviewed content</button></form>
+<% if (edition) { %>
+<section class="card"><p class="tag">Human-reviewed <%= selectedLang %> lesson edition</p>
+<p><%= edition.explanation %></p>
+<% if (localSteps && localSteps.length) { %>
+<h3>Reviewed step-by-step guidance</h3>
+<ol><% localSteps.forEach(function(step) { %><li><%= step %></li><% }); %></ol>
+<% } %>
+<% if (localTask) { %><h3>Try this</h3><p><%= localTask %></p><% } %>
+<p><strong>Example:</strong> <%= edition.example_text %></p>
+<% if (edition.audio_url) { %>
+<div class="card" aria-label="Recorded local-language narration">
+<strong>Recorded <%= selectedLang %> audio</strong>
+<p class="muted">Made available after editorial approval. Audio is requested from its external host only when you choose to listen; internet access may be required.</p>
+<button type="button" class="audio-load" data-lesson-audio="<%= edition.audio_url %>"
+aria-label="Load <%= selectedLang %> recorded explanation">Load recorded narration</button>
+</div>
+<% } %>
+<div class="quiz" data-quiz data-language="<%= selectedLang %>" aria-label="Local-language practice">
+<h3><%= edition.question %></h3>
+<% editionChoices.forEach(function(choice, idx) { %>
+<button type="button" class="option" data-correct="<%= idx === 0 ? 'true' : 'false' %>"><%= choice %></button>
+<% }); %>
+<p role="status" aria-live="polite"></p>
+</div>
+</section>
+<% } %>
+<% if (selectedLang) { %>
+<% if (term) { %>
+<section class="card" aria-label="Verified local-language term">
+<p class="tag">Published terminology · <%= selectedLang %></p>
+<strong><%= term.local_text %></strong>
+<% if (term.dialect) { %><p class="muted">Dialect: <%= term.dialect %></p><% } %>
+</section>
+<% } else { %>
+<p class="note">No reviewed <%= selectedLang %> terminology has been published for this concept. The English explanation remains available.</p>
+<% } %>
+<% } %>
+<% if (lesson.level === 'Adult Education' && selectedLang && !edition) { %>
+<p class="note">A fully reviewed <%= selectedLang %> version is not yet available. The English instructions below are the original learning material.</p>
+<% } %>
+<p class="note"><%= edition ? 'The English version remains available for comparison.' : 'English source lesson. Local-language editions will appear only after specialist review.' %></p>
+<div class="quiz" data-quiz data-language="English" aria-label="English practice">
+<h3>Check your understanding</h3><p><%= lesson.question %></p>
+<% lesson.options.forEach(function(option, idx) { %>
+<button type="button" class="option" data-correct="<%= idx === lesson.answer ? 'true' : 'false' %>"><%= option %></button>
+<% }); %>
+<p role="status" aria-live="polite"></p></div>
+<% if (tutorials && tutorials.length) { %>
+<section aria-label="Related video tutorials"><h2>Watch a related tutorial</h2>
+<% tutorials.forEach(function(tutorial) { %>
+<div class="card"><h3><%= tutorial.title %></h3><p class="muted"><%= tutorial.language %></p>
+<% if (tutorial.description) { %><p><%= tutorial.description %></p><% } %>
+<div data-video-player>
+<button type="button" class="video-placeholder" data-youtube-id="<%= tutorial.video_id %>"
+ aria-label="Load YouTube video: <%= tutorial.title %>">▶ Play YouTube tutorial</button>
+</div><p class="muted">Video is loaded only when you select Play. Internet is required.</p>
+<a href="https://www.youtube.com/watch?v=<%= tutorial.video_id %>"
+ target="_blank" rel="noopener noreferrer">Open on YouTube</a></div>
+<% }); %></section>
+<% } else { %><p class="muted">No YouTube tutorials have been published for this lesson yet.
+<a href="/videos/">Browse the video library</a>.</p><% } %>
+</article>
+<% } else { %>
+<h1>Learn with TechDialect</h1>
+<p class="muted">Choose school STEM or practical technology learning for adults. All Nigerian-language editions must be reviewed before publication.</p>
+<article><h2>Technology for adults, in familiar languages</h2>
+<p>Learn how to use a smartphone, stay safe online, manage work and use AI tools.</p>
+<p><a href="/learn/adults">Explore Adult Education →</a></p></article>
+<h2>School STEM (pilot lessons)</h2>
+<% schoolPathways.forEach(function(path) { %>
+<article class="pathway"><p class="tag"><%= path.level %> · <%= path.lesson_slugs.length %> lessons</p>
+<h3><a href="/learn/path/<%= path.slug %>"><%= path.title %></a></h3>
+<p><%= path.description %></p></article>
+<% }); %>
+<h2>School lesson library</h2>
+<p id="learning-progress" role="status" aria-live="polite"></p>
+<button type="button" id="clear-progress" class="reset-progress">Clear progress on this device</button>
+<% schoolLessons.forEach(function(item) { %><article data-lesson="<%= item.slug %>"><p class="tag"><%= item.subject %> · <%= item.level %></p>
+<h2><a href="/learn/<%= item.slug %>"><%= item.title %></a></h2>
+<p><%= item.concept %></p><small class="progress-indicator">Not practiced yet</small></article><% }); %>
+<% } %>
+<script src="/videos/embed.js" defer></script>
+<script>
+(function() {
+  document.querySelectorAll('[data-lesson-audio]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      const url = button.getAttribute('data-lesson-audio');
+      if (!url || !url.startsWith('https://')) return;
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = url;
+      audio.setAttribute('aria-label', button.getAttribute('aria-label') || 'Lesson narration');
+      button.replaceWith(audio);
+      audio.focus();
+    });
+  });
+  const progressKey = 'techdialect-stem-progress-v1';
+  function readProgress() {
+    try {
+      const value = JSON.parse(localStorage.getItem(progressKey) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (e) { return {}; }
+  }
+  const attemptsKey = 'techdialect-stem-attempts-v1';
+  function recordAttempt(slug, language, correct) {
+    try {
+      const stats = JSON.parse(localStorage.getItem(attemptsKey) || '{}');
+      const saved = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
+      const key = slug + '|' + language;
+      const previous = saved[key] && typeof saved[key] === 'object' ? saved[key] : {};
+      saved[key] = {total: Math.max(0, Number(previous.total) || 0) + 1,
+                    correct: Math.max(0, Number(previous.correct) || 0) + (correct ? 1 : 0)};
+      localStorage.setItem(attemptsKey, JSON.stringify(saved));
+    } catch (e) {}
+  }
+  function saveProgress(slug, language) {
+    try {
+      const saved = readProgress();
+      saved[slug + '|' + language] = true;
+      localStorage.setItem(progressKey, JSON.stringify(saved));
+    } catch (e) {}
+  }
+  function refreshProgress() {
+    const saved = readProgress();
+    let completed = 0;
+    const items = document.querySelectorAll('[data-lesson]');
+    items.forEach(function(item) {
+      const isDone = Object.keys(saved).some(function(key) {
+        return key.startsWith(item.dataset.lesson + '|') && saved[key] === true;
+      });
+      const indicator = item.querySelector('.progress-indicator');
+      if (indicator) indicator.textContent = isDone ? 'Practiced successfully ✓' : 'Not practiced yet';
+      if (isDone) completed++;
+    });
+    const status = document.getElementById('learning-progress');
+    if (status) status.textContent = completed + ' of ' + items.length + ' lessons practiced successfully on this device.';
+  }
+  const resetButton = document.getElementById('clear-progress');
+  if (resetButton) resetButton.addEventListener('click', function() {
+    if (!window.confirm('Clear saved STEM progress on this device?')) return;
+    try {
+      localStorage.removeItem(progressKey);
+      localStorage.removeItem(attemptsKey);
+    } catch (e) {}
+    refreshProgress();
+  });
+  refreshProgress();
+  document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
+    const choices = Array.from(quiz.querySelectorAll('button.option'));
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = choices[i]; choices[i] = choices[j]; choices[j] = temp;
+    }
+    const status = quiz.querySelector('[role="status"]');
+    choices.forEach(function(button) {
+      quiz.insertBefore(button, status);
+      button.addEventListener('click', function() {
+        choices.forEach(function(item) {
+          item.disabled = true;
+          item.classList.toggle('correct', item.dataset.correct === 'true');
+          item.classList.toggle('incorrect', item === button && item.dataset.correct !== 'true');
+        });
+        status.textContent = button.dataset.correct === 'true'
+          ? 'Correct! Well done.'
+          : 'Not quite. The correct answer is highlighted.';
+        const detail = document.querySelector('[data-lesson-detail]');
+        if (detail) {
+          const language = quiz.dataset.language || 'English';
+          const correct = button.dataset.correct === 'true';
+          recordAttempt(detail.dataset.lessonDetail, language, correct);
+          if (correct) saveProgress(detail.dataset.lessonDetail, language);
+        }
+      });
+    });
+  });
+  const el = document.getElementById('network-status');
+  function setConnection() {
+    if(el) el.textContent = navigator.onLine ? 'Online' : 'Offline: saved lessons only';
+  }
+  window.addEventListener('online', setConnection);
+  window.addEventListener('offline', setConnection);
+  setConnection();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/learn/sw.js', {scope:'/learn/'})
+        .catch(function() { if(el) el.textContent = 'Offline downloads unavailable'; });
+    });
+  }
+})();
+</script></main></body></html>

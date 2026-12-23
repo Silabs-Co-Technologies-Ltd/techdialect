@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Video Tutorials | TechDialect</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#183545;background:#f5f9fb}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem)}a{color:#006182}
+nav{display:flex;flex-wrap:wrap;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.card{border:1px solid #d7e5e9;border-radius:16px;background:white;padding:20px;min-width:0}
+.card p{line-height:1.6;overflow-wrap:anywhere}
+.meta{color:#476775;font-size:.88rem}
+.video-placeholder{border:0;border-radius:12px;background:#17394c;color:#fff;
+display:flex;align-items:center;justify-content:center;flex-direction:column;
+gap:8px;min-height:190px;padding:20px;width:100%;font:inherit;cursor:pointer}
+.video-placeholder span{display:block;font-size:2rem}
+.video-player iframe{aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
+fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+select,button{font:inherit}select{padding:10px;border:1px solid #9fbac5;border-radius:8px}
+button.search{padding:10px 16px;align-self:end;background:#006584;color:white;border:0;border-radius:9px;cursor:pointer}
+form{background:#fff;border:1px solid #d7e5e9;border-radius:14px;padding:18px;margin:20px 0}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #e5a54b;outline-offset:3px}
+.note{font-size:.9rem;color:#476775}
+</style></head><body><main>
+<nav><a href="/">Home</a><a href="/learn/">School STEM</a>
+<a href="/learn/adults">Adult Tech Learning</a><a href="/learn/progress">My Progress</a>
+<a href="/videos/">Video Tutorials</a></nav>
+<h1>STEM Video Tutorials</h1>
+<p>Watch TechDialect tutorials hosted on YouTube, alongside the lessons they explain.</p>
+<form method="get" aria-label="Filter tutorials">
+<fieldset><label for="level">Class
+<select name="level" id="level"><option value="">All classes</option>
+<% levels.forEach(function(level) { %><option value="<%= level %>" <%= level === selectedLevel ? 'selected' : '' %>><%= level %></option><% }); %>
+</select></label>
+<label for="language">Language
+<select name="language" id="language"><option value="">All languages</option>
+<% languages.forEach(function(language) { %><option value="<%= language %>" <%= language === selectedLanguage ? 'selected' : '' %>><%= language %></option><% }); %>
+</select></label>
+<button class="search">Filter tutorials</button></fieldset>
+</form>
+<p class="meta" role="status"><%= videos.length %> tutorial<%= videos.length === 1 ? '' : 's' %> shown</p>
+<section class="grid" aria-label="Published tutorials">
+<% if (videos.length) { %>
+<% videos.forEach(function(item) {
+  const lesson = item.lesson_slug ? lessons[item.lesson_slug] : null; %>
+<article class="card"><h2><%= item.title %></h2>
+<p class="meta"><%= item.language %><% if (lesson) { %> · <%= lesson.level %> · <%= lesson.subject %><% } %></p>
+<% if (item.description) { %><p><%= item.description %></p><% } %>
+<% if (item.lesson_slug) { %><p><a href="/learn/<%= item.lesson_slug %>">Open related lesson</a></p><% } %>
+<div class="video-player" data-video-player>
+<button type="button" class="video-placeholder" data-youtube-id="<%= item.video_id %>"
+aria-label="Load YouTube video: <%= item.title %>"><span aria-hidden="true">▶</span>
+Play tutorial on YouTube</button></div>
+<p class="note">YouTube is loaded only when you select Play. It may receive browser information. Internet is required for playback.</p>
+<p><a href="https://www.youtube.com/watch?v=<%= item.video_id %>" rel="noopener noreferrer"
+target="_blank">Open this tutorial on YouTube</a></p></article>
+<% }); %>
+<% } else { %>
+<article class="card"><h2>No matching tutorials yet</h2>
+<p>Published videos will appear here after they are added by a TechDialect administrator.</p></article>
+<% } %>
+</section>
+<script src="/videos/embed.js" defer></script>
+</main></body></html>

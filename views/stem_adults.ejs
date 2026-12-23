@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adult Technology Learning | TechDialect</title><style>
+:root{font-family:system-ui,sans-serif;color:#153244;background:#f3f8fa}
+body{margin:0}*{box-sizing:border-box}main{max-width:960px;margin:0 auto;padding:24px}
+a{color:#005e80}a:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #e9a445;outline-offset:3px}
+h1{font-size:clamp(2rem,5vw,3rem)}p{line-height:1.6}
+.hero{background:#143e53;color:white;border-radius:20px;padding:32px;margin:20px 0}
+.hero a{color:#fbd887}.pathways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:18px}
+article,form{background:white;border:1px solid #d2e3e8;border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:600;margin-bottom:8px}
+select,button{font:inherit;padding:12px;border:1px solid #9bbcc6;border-radius:8px}
+button{background:#006b83;color:white;border:0;cursor:pointer}
+small{color:#3c6070}.tag{color:#2e6a78;font-weight:700}
+</style></head><body><main>
+<nav><a href="/">Home</a> · <a href="/learn/">School STEM</a> ·
+<a href="/videos/?level=Adult+Education">Adult Video Tutorials</a> ·
+<a href="/studio/lessons/">Contribute a Translation</a> ·
+<a href="/learn/progress">Device Progress</a></nav>
+<section class="hero"><small style="color:#c5edf0">TECHDIALECT ADULT EDUCATION</small>
+<h1>Technology skills for everyday life</h1>
+<p>Learn at your own pace, whether you are just starting with smartphones or want to grow a business using digital tools.</p>
+<p>Read the English starter lessons now. Reviewed Nigerian-language editions appear as language and technical specialists publish them.</p>
+</section>
+<form method="get" action="/learn/adults">
+<label for="language">Choose a language for available reviewed lessons</label>
+<select id="language" name="language"><option value="">English source material</option>
+<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option><% }); %>
+</select><button type="submit">Apply language</button>
+<p><small>Selecting a language does not mean every lesson is translated yet. Unavailable reviewed editions retain clear English content.</small></p></form>
+<h2>Choose a practical learning track</h2>
+<div class="pathways">
+<% pathways.forEach(function(path) { %>
+<article><p class="tag"><%= path.lesson_slugs.length %> short lessons</p>
+<h3><a href="/learn/path/<%= path.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= path.title %></a></h3>
+<p><%= path.description %></p></article>
+<% }); %></div>
+<h2>All adult technology lessons</h2>
+<% lessons.forEach(function(lesson) { %>
+<article data-lesson="<%= lesson.slug %>"><h3>
+<a href="/learn/<%= lesson.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= lesson.title %></a></h3>
+<p><small><%= lesson.subject %></small></p>
+<p><%= lesson.concept %></p><p class="progress-indicator">Not practiced yet</p></article>
+<% }); %>
+<p><small>No fees, accounts or student identity are needed to read starter lessons. Practice results stay on this device.
+Contributors must sign in with an approved account to submit translations.</small></p>
+<script src="/learn/progress.js" defer></script>
+</main></body></html>
