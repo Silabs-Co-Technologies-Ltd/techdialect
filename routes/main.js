@@ -9,7 +9,14 @@ import {
   getBadge,
 } from "../data/catalog.js";
 import { parseCsv, toCsv } from "../lib/csv.js";
-import { consumeFlashes, ensureCsrf, flash, requireCsrf } from "../lib/security.js";
+import {
+  consumeFlashes,
+  ensureCsrf,
+  flash,
+  noStore,
+  parsePositiveId,
+  requireCsrf,
+} from "../lib/security.js";
 import { store } from "../lib/store.js";
 import { isAiActive, translateArticle, translateText } from "../lib/translator.js";
 
@@ -21,6 +28,22 @@ const upload = multer({
 
 const DAILY_GOAL = () => Math.max(1, Number(process.env.DAILY_GOAL || "20") || 20);
 const DEFAULT_ADMIN_USERNAME = () => process.env.BOOTSTRAP_ADMIN_USERNAME || "";
+const DUMMY_HASH = bcrypt.hashSync("techdialect-timing-pad-not-a-real-password", 10);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function canClaimFirstAdmin() {
+  return !store.hasAdmin() && !store.isEnvAdminConfigured();
+}
+
+function isStrongPassword(password) {
+  return (
+    password.length >= 12 &&
+    password.length <= 256 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password)
+  );
+}
 
 function currentUser(req) {
   return req.session?.userId ? store.getUser(req.session.userId) : null;
@@ -42,6 +65,13 @@ function loginRequired(req, res, next) {
 
 function adminRequired(req, res, next) {
   if (!req.currentUser || req.currentUser.role !== "admin") {
+    store.logAdminAction({
+      actorId: req.currentUser?.id || null,
+      actorName: req.currentUser?.username || "anonymous",
+      action: "admin.access_denied",
+      target: req.originalUrl,
+      outcome: "denied",
+    });
     flash(req, "danger", "Admin access required.");
     return res.redirect("/dashboard");
   }
@@ -102,21 +132,33 @@ router.get("/manifest.json", (_req, res) => {
 });
 
 // ── Auth Routes ──────────────────────────────────────────────────────────────
-router.get("/login", (req, res) => {
+router.get("/login", noStore, (req, res) => {
   if (req.session?.userId) return res.redirect("/dashboard");
   res.render("auth", {
     pageTitle: "Login",
     mode: "login",
     csrf: ensureCsrf(req),
     flashes: consumeFlashes(req),
+    canSetupAdmin: canClaimFirstAdmin(),
   });
 });
 
-router.post("/login", requireCsrf, async (req, res) => {
+router.post("/login", noStore, requireCsrf, async (req, res) => {
   const username = String(req.body.username || "").trim();
   const password = String(req.body.password || "");
   const u = store.getUserByName(username);
-  if (!u || !(await bcrypt.compare(password, u.password_hash))) {
+  const hashToCheck = u ? u.password_hash : DUMMY_HASH;
+  const passwordOk = await bcrypt.compare(password, hashToCheck);
+  if (!u || !passwordOk) {
+    if (u && u.role === "admin") {
+      store.logAdminAction({
+        actorId: u.id,
+        actorName: u.username,
+        action: "admin.login_failed",
+        target: "POST /login",
+        outcome: "denied",
+      });
+    }
     flash(req, "danger", "Invalid username or password.");
     return res.redirect("/login");
   }
@@ -132,18 +174,103 @@ router.post("/login", requireCsrf, async (req, res) => {
     req.session.userId = u.id;
     req.session.username = u.username;
     req.session.role = u.role;
+    if (u.role === "admin") {
+      store.logAdminAction({
+        actorId: u.id,
+        actorName: u.username,
+        action: "admin.login",
+        target: "POST /login",
+        outcome: "ok",
+      });
+    }
     flash(req, "success", `Welcome back, ${u.username}!`);
     res.redirect("/dashboard");
   });
 });
 
-router.get("/register", (req, res) => {
+router.get("/admin/setup", noStore, (req, res) => {
+  if (!canClaimFirstAdmin()) {
+    flash(req, "warning", "Initial admin setup is already locked.");
+    return res.redirect("/login");
+  }
+  res.render("auth", {
+    pageTitle: "Initial Admin Setup",
+    mode: "setup",
+    csrf: ensureCsrf(req),
+    flashes: consumeFlashes(req),
+    canSetupAdmin: true,
+  });
+});
+
+router.post("/admin/setup", noStore, requireCsrf, async (req, res) => {
+  if (!canClaimFirstAdmin()) {
+    return res.status(403).send("Initial admin setup is locked.");
+  }
+  const username = String(req.body.username || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const password = String(req.body.password || "");
+  const confirm = String(req.body.confirm || "");
+  if (!/^[\w.-]{3,40}$/.test(username)) {
+    flash(req, "danger", "Username must be 3 to 40 letters, numbers, dots, dashes or underscores.");
+    return res.redirect("/admin/setup");
+  }
+  if (!EMAIL_RE.test(email) || email.length > 160) {
+    flash(req, "danger", "Please enter a valid email address.");
+    return res.redirect("/admin/setup");
+  }
+  if (password !== confirm) {
+    flash(req, "danger", "Passwords do not match.");
+    return res.redirect("/admin/setup");
+  }
+  if (!isStrongPassword(password)) {
+    flash(req, "danger", "Use 12+ characters with at least one uppercase letter, lowercase letter, and number.");
+    return res.redirect("/admin/setup");
+  }
+  try {
+    const passwordHash = await bcrypt.hash(password, 12);
+    // Double-check atomically right after async hash to prevent race claiming.
+    if (!canClaimFirstAdmin()) {
+      return res.status(403).send("Initial admin setup is locked.");
+    }
+    const admin = store.createUser({
+      username,
+      email,
+      passwordHash,
+      role: "admin",
+      approved: 1,
+    });
+    store.logAdminAction({
+      actorId: admin.id,
+      actorName: admin.username,
+      action: "admin.setup_claimed",
+      target: admin.username,
+      outcome: "ok",
+    });
+    req.session.regenerate((err) => {
+      if (err) return res.redirect("/login");
+      req.session.userId = admin.id;
+      req.session.username = admin.username;
+      req.session.role = admin.role;
+      flash(req, "success", "Admin account created. Set BOOTSTRAP_ADMIN_* secrets before deploying.");
+      res.redirect("/admin");
+    });
+  } catch (err) {
+    if (err.code === "SQLITE_CONSTRAINT") {
+      flash(req, "danger", "Username or email already exists.");
+      return res.redirect("/admin/setup");
+    }
+    throw err;
+  }
+});
+
+router.get("/register", noStore, (req, res) => {
   if (req.session?.userId) return res.redirect("/dashboard");
   res.render("auth", {
     pageTitle: "Register",
     mode: "register",
     csrf: ensureCsrf(req),
     flashes: consumeFlashes(req),
+    canSetupAdmin: canClaimFirstAdmin(),
   });
 });
 
@@ -483,7 +610,7 @@ router.post("/contact", loginRequired, requireCsrf, (req, res) => {
 });
 
 // ── Admin Routes ─────────────────────────────────────────────────────────────
-router.get("/admin", loginRequired, adminRequired, (req, res) => {
+router.get("/admin", noStore, loginRequired, adminRequired, (req, res) => {
   const allUsers = store.getAllUsers();
   const userContrib = store.getUserContribCountsMap();
   const userBadges = {};
@@ -506,66 +633,143 @@ router.get("/admin", loginRequired, adminRequired, (req, res) => {
     userBadges,
     user: req.currentUser,
     defaultAdminUsername: DEFAULT_ADMIN_USERNAME(),
+    adminCount: store.countAdmins(),
+    auditLog: store.getAuditLog(30),
+    envAdminConfigured: store.isEnvAdminConfigured(),
+    ephemeralSecret: !process.env.SECRET_KEY,
   });
 });
 
-router.post("/admin/approve/:uid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const u = store.approveUser(req.params.uid);
-  if (u) flash(req, "success", `✅ ${u.username} approved.`);
-  res.redirect("/admin");
-});
-
-router.post("/admin/reject/:uid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const u = store.rejectUser(req.params.uid);
-  if (u) flash(req, "warning", `❌ ${u.username} rejected.`);
-  res.redirect("/admin");
-});
-
-router.post("/admin/approve_lang/:lid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const row = store.approveLanguage(req.params.lid);
-  if (row) flash(req, "success", `✅ Language '${row.name}' is now live.`);
-  res.redirect("/admin");
-});
-
-router.post("/admin/reject_lang/:lid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const row = store.rejectLanguage(req.params.lid);
-  if (row) flash(req, "warning", `Language '${row.name}' rejected.`);
-  res.redirect("/admin");
-});
-
-router.post("/admin/promote/:uid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const u = store.setUserRole(req.params.uid, "admin");
-  if (u) flash(req, "success", `✅ ${u.username} has been promoted to Admin.`);
-  res.redirect("/admin");
-});
-
-router.post("/admin/demote/:uid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  const u = store.getUser(req.params.uid);
+router.post("/admin/approve/:uid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const uid = parsePositiveId(req.params.uid);
+  if (!uid) {
+    flash(req, "danger", "Invalid user ID.");
+    return res.redirect("/admin");
+  }
+  const u = store.approveUser(uid);
   if (u) {
-    if (u.username === DEFAULT_ADMIN_USERNAME()) {
-      flash(req, "danger", "❌ Cannot demote the primary system admin.");
-    } else {
-      store.setUserRole(u.id, "user");
-      flash(req, "warning", `⚠️ ${u.username} has been demoted to User.`);
-    }
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "user.approve", target: u.username });
+    flash(req, "success", `Approved ${u.username}.`);
+  } else {
+    flash(req, "warning", "User not found.");
   }
   res.redirect("/admin");
 });
 
-router.post("/admin/messages/read/:mid", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  store.markMessageRead(req.params.mid);
+router.post("/admin/reject/:uid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const uid = parsePositiveId(req.params.uid);
+  if (!uid) {
+    flash(req, "danger", "Invalid user ID.");
+    return res.redirect("/admin");
+  }
+  const u = store.rejectUser(uid);
+  if (u) {
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "user.reject", target: u.username });
+    flash(req, "warning", `Rejected ${u.username}.`);
+  } else {
+    flash(req, "warning", "Cannot reject this account.");
+  }
+  res.redirect("/admin");
+});
+
+router.post("/admin/approve_lang/:lid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const lid = parsePositiveId(req.params.lid);
+  if (!lid) {
+    flash(req, "danger", "Invalid language ID.");
+    return res.redirect("/admin");
+  }
+  const row = store.approveLanguage(lid);
+  if (row) {
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "language.approve", target: row.name });
+    flash(req, "success", `Language '${row.name}' is now live.`);
+  }
+  res.redirect("/admin");
+});
+
+router.post("/admin/reject_lang/:lid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const lid = parsePositiveId(req.params.lid);
+  if (!lid) {
+    flash(req, "danger", "Invalid language ID.");
+    return res.redirect("/admin");
+  }
+  const row = store.rejectLanguage(lid);
+  if (row) {
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "language.reject", target: row.name });
+    flash(req, "warning", `Language '${row.name}' rejected.`);
+  }
+  res.redirect("/admin");
+});
+
+router.post("/admin/promote/:uid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const uid = parsePositiveId(req.params.uid);
+  if (!uid) {
+    flash(req, "danger", "Invalid user ID.");
+    return res.redirect("/admin");
+  }
+  const target = store.getUser(uid);
+  if (!target) {
+    flash(req, "warning", "User not found.");
+    return res.redirect("/admin");
+  }
+  if (!target.approved) {
+    flash(req, "danger", "Approve the account before promoting it to admin.");
+    return res.redirect("/admin");
+  }
+  if (target.role !== "admin") {
+    store.setUserRole(target.id, "admin");
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "user.promote_admin", target: target.username });
+    flash(req, "success", `${target.username} has been promoted to Admin.`);
+  }
+  res.redirect("/admin");
+});
+
+router.post("/admin/demote/:uid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const uid = parsePositiveId(req.params.uid);
+  if (!uid) {
+    flash(req, "danger", "Invalid user ID.");
+    return res.redirect("/admin");
+  }
+  const u = store.getUser(uid);
+  if (!u) {
+    flash(req, "warning", "User not found.");
+    return res.redirect("/admin");
+  }
+  if (u.id === req.currentUser.id) {
+    flash(req, "danger", "You cannot demote your own admin account.");
+  } else if (DEFAULT_ADMIN_USERNAME() && u.username === DEFAULT_ADMIN_USERNAME()) {
+    flash(req, "danger", "Cannot demote the primary system admin.");
+  } else if (u.role === "admin" && store.countAdmins() <= 1) {
+    flash(req, "danger", "Cannot demote the last remaining admin.");
+  } else if (u.role === "admin") {
+    store.setUserRole(u.id, "user");
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "user.demote_admin", target: u.username });
+    flash(req, "warning", `${u.username} has been demoted to User.`);
+  }
+  res.redirect("/admin");
+});
+
+router.post("/admin/messages/read/:mid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const mid = parsePositiveId(req.params.mid);
+  if (!mid) {
+    flash(req, "danger", "Invalid message ID.");
+    return res.redirect("/admin");
+  }
+  store.markMessageRead(mid);
+  store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "message.mark_read", target: `#${mid}` });
   flash(req, "success", "Message marked as read.");
   res.redirect("/admin");
 });
 
-router.post("/admin/messages/mark_all_read", loginRequired, adminRequired, requireCsrf, (req, res) => {
+router.post("/admin/messages/mark_all_read", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
   store.markAllMessagesRead();
+  store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "message.mark_all_read", target: "all" });
   flash(req, "success", "All messages marked as read.");
   res.redirect("/admin");
 });
 
-router.get("/admin/messages/export", loginRequired, adminRequired, (_req, res) => {
+router.get("/admin/messages/export", noStore, loginRequired, adminRequired, (req, res) => {
   const rows = store.getMessages();
+  store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "message.export_csv", target: `${rows.length} rows` });
   const csv = toCsv(
     ["id", "from_user", "subject", "body", "sent_at", "read_at"],
     rows.map((r) => [r.id, r.username || "", r.subject, r.body, r.created_at, r.read_at || ""])
@@ -574,21 +778,38 @@ router.get("/admin/messages/export", loginRequired, adminRequired, (_req, res) =
   res.type("text/csv; charset=utf-8").send(csv);
 });
 
-router.post("/admin/messages/clear_old", loginRequired, adminRequired, requireCsrf, (req, res) => {
+router.post("/admin/messages/clear_old", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
   const n = store.deleteOldMessages(7);
+  store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "message.clear_old", target: `${n} deleted` });
   flash(req, "success", `Deleted ${n} message(s) older than 7 days.`);
   res.redirect("/admin");
 });
 
-router.post("/admin/translations/:tid/approve", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  store.reviewTranslation(req.params.tid, "verified", req.currentUser.id);
-  flash(req, "success", "Translation approved and marked as verified.");
+router.post("/admin/translations/:tid/approve", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const tid = parsePositiveId(req.params.tid);
+  if (!tid) {
+    flash(req, "danger", "Invalid translation ID.");
+    return res.redirect("/admin");
+  }
+  const ok = store.reviewTranslation(tid, "verified", req.currentUser.id);
+  if (ok) {
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "translation.approve", target: `#${tid}` });
+    flash(req, "success", "Translation approved and marked as verified.");
+  }
   res.redirect("/admin");
 });
 
-router.post("/admin/translations/:tid/reject", loginRequired, adminRequired, requireCsrf, (req, res) => {
-  store.reviewTranslation(req.params.tid, "rejected", req.currentUser.id);
-  flash(req, "warning", "Translation marked as rejected.");
+router.post("/admin/translations/:tid/reject", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const tid = parsePositiveId(req.params.tid);
+  if (!tid) {
+    flash(req, "danger", "Invalid translation ID.");
+    return res.redirect("/admin");
+  }
+  const ok = store.reviewTranslation(tid, "rejected", req.currentUser.id);
+  if (ok) {
+    store.logAdminAction({ actorId: req.currentUser.id, actorName: req.currentUser.username, action: "translation.reject", target: `#${tid}` });
+    flash(req, "warning", "Translation marked as rejected.");
+  }
   res.redirect("/admin");
 });
 

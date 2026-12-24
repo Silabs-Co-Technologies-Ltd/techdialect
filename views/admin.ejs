@@ -13,6 +13,12 @@ body{background:#f5f7ff;font-family:'Segoe UI',system-ui,sans-serif;}
 th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;}
 td{vertical-align:middle!important;font-size:.85rem;}
 .msg-body{font-size:.83rem;color:#374151;max-width:400px;white-space:pre-wrap;}
+.kpi-card{background:#fff;border-radius:.85rem;padding:1rem 1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+.kpi-val{font-size:1.65rem;font-weight:800;line-height:1.1;color:#1a1a2e;}
+.kpi-lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b;}
+.silabs-footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #dbe3ef;display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:.8rem;color:#64748b;flex-wrap:wrap;}
+.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;border:1px solid #cbd5e1;flex-shrink:0;}
+.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block;}
 </style></head><body>
 <nav class="navbar navbar-dark shadow-sm py-2 mb-4">
   <div class="container">
@@ -32,6 +38,25 @@ td{vertical-align:middle!important;font-size:.85rem;}
   <% flashes.forEach(function(f) { %>
     <div class="alert alert-<%= f.category %> alert-dismissible fade show py-2 small"><%= f.message %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   <% }); %>
+
+  <% if (ephemeralSecret || !envAdminConfigured) { %>
+  <div class="alert alert-warning py-2 small d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-shield-exclamation fs-5"></i>
+    <div>
+      <strong>Deployment notice:</strong>
+      <% if (ephemeralSecret) { %>Set <code>SECRET_KEY</code> so sessions persist cleanly across restarts. <% } %>
+      <% if (!envAdminConfigured) { %>Set <code>BOOTSTRAP_ADMIN_USERNAME</code> and <code>BOOTSTRAP_ADMIN_PASSWORD</code> in environment secrets before sharing or deploying.<% } %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-val"><%= pendingUsers.length %></div><div class="kpi-lbl">Pending Users</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-val"><%= pendingTranslations.length %></div><div class="kpi-lbl">Pending Terms</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-val"><%= pendingLangs.length %></div><div class="kpi-lbl">Language Proposals</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-val"><%= adminCount %></div><div class="kpi-lbl">Active Admins</div></div></div>
+  </div>
+
   <div class="row g-4">
 
     <div class="col-lg-6">
@@ -45,7 +70,7 @@ td{vertical-align:middle!important;font-size:.85rem;}
               <tr><td class="fw-semibold"><%= u.username %></td><td class="text-muted"><%= u.email %></td><td class="text-muted small"><%= u.created_at.slice(0, 10) %></td>
               <td>
                 <form method="POST" action="/admin/approve/<%= u.id %>" class="d-inline"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-success btn-sm">Approve</button></form>
-                <form method="POST" action="/admin/reject/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-danger btn-sm">Reject</button></form>
+                <form method="POST" action="/admin/reject/<%= u.id %>" class="d-inline ms-1" data-confirm="Reject and remove pending account <%= u.username %>?"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-danger btn-sm">Reject</button></form>
               </td></tr>
             <% }); %></tbody>
           </table>
@@ -85,9 +110,9 @@ td{vertical-align:middle!important;font-size:.85rem;}
               <input type="hidden" name="csrf_token" value="<%= csrf %>">
               <button class="btn btn-outline-light btn-sm">Mark all read</button>
             </form>
-            <form method="POST" action="/admin/messages/clear_old" class="d-inline">
+            <form method="POST" action="/admin/messages/clear_old" class="d-inline" data-confirm="Delete messages older than 7 days?">
               <input type="hidden" name="csrf_token" value="<%= csrf %>">
-              <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete messages older than 7 days?')"><i class="bi bi-trash me-1"></i>Clear old (7d+)</button>
+              <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Clear old (7d+)</button>
             </form>
           </div>
         </div>
@@ -158,10 +183,12 @@ td{vertical-align:middle!important;font-size:.85rem;}
                   <td class="text-muted"><%= u.email %></td>
                   <td>
                     <%= u.role %>
-                    <% if (u.role === 'user') { %>
-                      <form method="POST" action="/admin/promote/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-danger btn-sm py-0" style="font-size:.65rem;">Promote</button></form>
-                    <% } else if (u.role === 'admin' && u.username !== defaultAdminUsername) { %>
-                      <form method="POST" action="/admin/demote/<%= u.id %>" class="d-inline ms-1"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-secondary btn-sm py-0" style="font-size:.65rem;">Demote</button></form>
+                    <% if (u.role === 'user' && u.approved) { %>
+                      <form method="POST" action="/admin/promote/<%= u.id %>" class="d-inline ms-1" data-confirm="Grant full admin privileges to <%= u.username %>?"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-danger btn-sm py-0" style="font-size:.65rem;">Promote</button></form>
+                    <% } else if (u.role === 'admin' && u.id === user.id) { %>
+                      <span class="badge bg-light text-secondary ms-1" style="font-size:.62rem;">You</span>
+                    <% } else if (u.role === 'admin' && (!defaultAdminUsername || u.username !== defaultAdminUsername) && adminCount > 1) { %>
+                      <form method="POST" action="/admin/demote/<%= u.id %>" class="d-inline ms-1" data-confirm="Remove admin privileges from <%= u.username %>?"><input type="hidden" name="csrf_token" value="<%= csrf %>"><button class="btn btn-outline-secondary btn-sm py-0" style="font-size:.65rem;">Demote</button></form>
                     <% } %>
                   </td>
                   <td><span class="badge <%= u.approved ? 'bg-success' : 'bg-warning text-dark' %>"><%= u.approved ? 'Active' : 'Pending' %></span></td>
@@ -199,7 +226,47 @@ td{vertical-align:middle!important;font-size:.85rem;}
       </div>
     </div>
 
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-shield-lock me-2"></i>Recent Admin Activity</span>
+          <span class="badge bg-secondary"><%= auditLog.length %> events</span>
+        </div>
+        <div class="card-body p-0">
+          <% if (auditLog.length) { %>
+          <div class="table-responsive" style="max-height:280px;overflow-y:auto;">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light sticky-top"><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Result</th></tr></thead>
+              <tbody><% auditLog.forEach(function(ev) { %>
+                <tr>
+                  <td class="text-muted small"><%= ev.at.slice(0, 19).replace('T', ' ') %></td>
+                  <td class="fw-semibold"><%= ev.actor_name %></td>
+                  <td><code><%= ev.action %></code></td>
+                  <td class="text-muted small"><%= ev.target || '—' %></td>
+                  <td><span class="badge <%= ev.outcome === 'ok' ? 'bg-success' : 'bg-danger' %>"><%= ev.outcome %></span></td>
+                </tr>
+              <% }); %></tbody>
+            </table>
+          </div>
+          <% } else { %><div class="text-center py-3 text-muted small">No admin actions recorded yet.</div><% } %>
+        </div>
+      </div>
+    </div>
+
   </div>
+  <footer class="silabs-footer">
+    <span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+    <span>TechDialect Admin — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+  </footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('form[data-confirm]').forEach(function(form) {
+  form.addEventListener('submit', function(e) {
+    if (!window.confirm(form.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
 </body></html>

@@ -116,7 +116,7 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
   render();
 })();`;
 
-const SW_JS = `const CACHE_NAME = "techdialect-stem-v4";
+const SW_JS = `const CACHE_NAME = "techdialect-stem-v5";
 const PRECACHE = ["/learn/", "/learn/adults", "/learn/progress", "/learn/progress.js",
   ${PATHWAYS.map((p) => JSON.stringify("/learn/path/" + p.slug)).join(", ")},
   ${LESSONS.map((l) => JSON.stringify("/learn/" + l.slug)).join(", ")}];

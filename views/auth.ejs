@@ -31,19 +31,36 @@ body{background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:100vh;display
   <form method="POST" action="/login">
     <input type="hidden" name="csrf_token" value="<%= csrf %>">
     <h5 class="fw-bold mb-4">Sign In</h5>
-    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" required autofocus></div>
-    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" autocomplete="username" required autofocus></div>
+    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" autocomplete="current-password" required></div>
     <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
     <div class="text-center"><small class="text-muted">No account? <a href="/register">Register here</a></small></div>
+    <% if (typeof canSetupAdmin !== 'undefined' && canSetupAdmin) { %>
+    <div class="alert alert-warning py-2 small mt-3 mb-0 text-center">
+      No admin account exists yet. <a href="/admin/setup" class="fw-semibold">Complete first-time admin setup</a>
+    </div>
+    <% } %>
+  </form>
+  <% } else if (mode === 'setup') { %>
+  <form method="POST" action="/admin/setup">
+    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+    <h5 class="fw-bold mb-3">First-Time Admin Setup</h5>
+    <div class="alert alert-warning py-2 small mb-3"><i class="bi bi-shield-lock me-1"></i>This one-time setup locks automatically as soon as the admin account is created.</div>
+    <div class="mb-3"><label class="form-label">Admin Username</label><input type="text" name="username" class="form-control" minlength="3" maxlength="40" autocomplete="username" required autofocus></div>
+    <div class="mb-3"><label class="form-label">Admin Email</label><input type="email" name="email" class="form-control" maxlength="160" autocomplete="email" required></div>
+    <div class="mb-3"><label class="form-label">Strong Password</label><input type="password" name="password" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required><div class="form-text">At least 12 characters with upper &amp; lower case letters and a number.</div></div>
+    <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" name="confirm" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
+    <button type="submit" class="btn btn-primary w-100 mb-3">Create Admin Account</button>
+    <div class="text-center"><small class="text-muted"><a href="/login">Back to Sign In</a></small></div>
   </form>
   <% } else { %>
   <form method="POST" action="/register">
     <input type="hidden" name="csrf_token" value="<%= csrf %>">
     <h5 class="fw-bold mb-4">Create Account</h5>
-    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" required autofocus></div>
-    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
-    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
-    <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" name="confirm" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" autocomplete="username" required autofocus></div>
+    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" autocomplete="email" required></div>
+    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
+    <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" name="confirm" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
     <div class="alert alert-info py-2 small mb-3"><i class="bi bi-info-circle me-1"></i>After registering, an admin must approve your account before you can log in.</div>
     <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
     <div class="text-center"><small class="text-muted">Have an account? <a href="/login">Sign in</a></small></div>

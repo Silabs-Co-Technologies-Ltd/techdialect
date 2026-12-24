@@ -22,6 +22,7 @@ if (!process.env.SECRET_KEY) {
 }
 
 const app = express();
+app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.set("trust proxy", 1);
@@ -35,13 +36,23 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    rolling: true,
     cookie: {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: process.env.COOKIE_SECURE === "1" ? "none" : "lax",
       secure: process.env.COOKIE_SECURE === "1",
+      maxAge: 2 * 60 * 60 * 1000,
     },
   })
 );
+app.use((req, _res, next) => {
+  const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
+  if (req.session?.cookie && isHttps) {
+    req.session.cookie.secure = true;
+    req.session.cookie.sameSite = "none";
+  }
+  next();
+});
 app.use(rateLimiter(SESSION_SECRET));
 app.use(express.static(path.join(__dirname, "public")));
 

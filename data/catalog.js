@@ -26,6 +26,13 @@ export const SCHOOL_LESSONS = [
   { slug: "algorithm-steps", title: "Giving a computer clear instructions", subject: "Computing", level: "JSS 1", concept: "Algorithms", explanation: "An algorithm is an ordered set of steps for solving a problem. A computer program follows instructions, so the order and clarity of each step matter.", question: "What is an algorithm?", options: ["A sequence of steps for a task", "A type of computer screen", "A password"], answer: 0 },
   { slug: "weather-climate", title: "Weather and climate are different", subject: "Basic Science", level: "JSS 1", concept: "Weather and climate", explanation: "Weather describes conditions such as rain, wind and temperature at a particular time and place. Climate describes typical weather patterns over many years.", question: "Which describes climate?", options: ["Rain this afternoon", "Typical rainfall over many years", "A wind gust right now"], answer: 1 },
   { slug: "measurements-units", title: "Measuring things accurately", subject: "Mathematics", level: "JSS 1", concept: "SI units", explanation: "Measurements use agreed units. Length can be measured in metres, mass in kilograms and time in seconds. Choosing the right unit makes results easier to compare.", question: "What is the SI unit for length?", options: ["Kilogram", "Second", "Metre"], answer: 2 },
+  // First batch of English Language lessons
+  { slug: "nouns-and-pronouns", title: "Nouns and pronouns in sentences", subject: "English Language", level: "Primary 4", concept: "Nouns and pronouns", explanation: "A noun names a person, place, animal or thing, such as Amina, market, goat or book. A pronoun takes the place of a noun so we do not repeat it too often, for example: Amina read the book. She enjoyed it.", question: "In the sentence 'Tunde kicked the ball and he scored', which word is a pronoun?", options: ["he", "ball", "kicked"], answer: 0 },
+  { slug: "verbs-and-tenses", title: "Action verbs and simple tenses", subject: "English Language", level: "Primary 4", concept: "Simple tenses", explanation: "A verb shows an action or state of being. Simple present tense tells what happens regularly (She reads every day), simple past tells what already happened (She read yesterday), and simple future tells what will happen (She will read tomorrow).", question: "Which sentence is in the simple past tense?", options: ["They play football every Friday.", "They played football yesterday.", "They will play football tomorrow."], answer: 1 },
+  { slug: "sentence-structure", title: "Building clear sentences", subject: "English Language", level: "Primary 5", concept: "Subject, verb and object", explanation: "A complete sentence expresses a full thought and starts with a capital letter. Most simple English sentences follow the order Subject + Verb + Object, such as 'The farmer (subject) planted (verb) maize (object)'.", question: "In 'Chidi wrote a letter', what is the object?", options: ["Chidi", "wrote", "a letter"], answer: 2 },
+  { slug: "context-clues", title: "Finding meaning from context clues", subject: "English Language", level: "Primary 5", concept: "Context clues", explanation: "Context clues are hints in surrounding words that help you understand an unfamiliar word. For example, in 'The arid land had no rain for months, so the soil cracked', the clues 'no rain' and 'cracked' show that arid means very dry.", question: "In 'The exhausted runner collapsed after the long race and gasped for air', what does 'exhausted' mean?", options: ["Very tired", "Very angry", "Very early"], answer: 0 },
+  { slug: "active-passive-voice", title: "Active and passive voice", subject: "English Language", level: "JSS 1", concept: "Active and passive voice", explanation: "In active voice, the subject performs the action: 'The choir sang the anthem.' In passive voice, the object becomes the subject receiving the action: 'The anthem was sung by the choir.' Active voice is usually shorter and clearer.", question: "Which sentence is written in the active voice?", options: ["The window was broken by the wind.", "The wind broke the window.", "The letter was delivered by the clerk."], answer: 1 },
+  { slug: "paragraph-writing", title: "Writing a clear paragraph", subject: "English Language", level: "JSS 1", concept: "Topic sentences", explanation: "A strong paragraph focuses on one main idea. It begins with a topic sentence stating that idea, adds supporting sentences with facts or examples, and ends with a short concluding thought that ties everything together.", question: "What is the job of a topic sentence in a paragraph?", options: ["To list unrelated ideas", "To replace all punctuation marks", "To introduce the paragraph's main idea"], answer: 2 },
 ];
 
 export const ADULT_LESSONS = [
@@ -260,6 +267,13 @@ export const PATHWAYS = [
     level: "JSS 1",
     description: "Explore technology, measurements, algorithms and energy through six lessons.",
     lesson_slugs: ["simple-circuits", "integers", "measurements-units", "energy-transfer", "algorithm-steps", "weather-climate"],
+  },
+  {
+    slug: "english-foundations",
+    title: "English Language Foundations",
+    level: "Primary 4 – JSS 1",
+    description: "Build core reading, grammar, vocabulary and paragraph-writing skills through six starter English lessons.",
+    lesson_slugs: ["nouns-and-pronouns", "verbs-and-tenses", "sentence-structure", "context-clues", "active-passive-voice", "paragraph-writing"],
   },
   {
     slug: "adult-digital-basics",

@@ -24,7 +24,7 @@ audio{width:100%;margin-top:10px;max-width:100%}
 .silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
 .silabs-footer a{font-weight:600;text-decoration:none}
 </style></head><body><main class="wrap">
-<header><strong><a href="/" style="text-decoration:none;color:inherit">TechDialect STEM</a></strong><nav><a href="/learn/">School STEM</a> · <a href="/learn/adults">Adult Tech Learning</a> · <a href="/learn/progress">Progress</a> · <a href="/videos/">Video Tutorials</a></nav><small id="network-status" role="status" aria-live="polite"></small></header>
+<header><strong><a href="/" style="text-decoration:none;color:inherit">TechDialect Learn</a></strong><nav><a href="/learn/">School STEM &amp; English</a> · <a href="/learn/adults">Adult Tech Learning</a> · <a href="/learn/progress">Progress</a> · <a href="/videos/">Video Tutorials</a></nav><small id="network-status" role="status" aria-live="polite"></small></header>
 <% if (lesson) { %>
 <article data-lesson-detail="<%= lesson.slug %>"><p class="tag"><%= lesson.subject %> · <%= lesson.level %></p><h1><%= lesson.title %></h1>
 <h2><%= lesson.concept %></h2><p><%= lesson.explanation %></p>
@@ -104,11 +104,11 @@ aria-label="Load <%= selectedLang %> recorded explanation">Load recorded narrati
 </article>
 <% } else { %>
 <h1>Learn with TechDialect</h1>
-<p class="muted">Choose school STEM or practical technology learning for adults. All Nigerian-language editions must be reviewed before publication.</p>
+<p class="muted">Choose school STEM, English Language foundations, or practical technology learning for adults. All Nigerian-language editions must be reviewed before publication.</p>
 <article><h2>Technology for adults, in familiar languages</h2>
 <p>Learn how to use a smartphone, stay safe online, manage work and use AI tools.</p>
 <p><a href="/learn/adults">Explore Adult Education →</a></p></article>
-<h2>School STEM (pilot lessons)</h2>
+<h2>School STEM &amp; English (pilot lessons)</h2>
 <% schoolPathways.forEach(function(path) { %>
 <article class="pathway"><p class="tag"><%= path.level %> · <%= path.lesson_slugs.length %> lessons</p>
 <h3><a href="/learn/path/<%= path.slug %>"><%= path.title %></a></h3>
