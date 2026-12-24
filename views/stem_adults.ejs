@@ -1,53 +1,167 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adult Technology Learning | TechDialect</title><style>
-:root{font-family:system-ui,sans-serif;color:#153244;background:#f3f8fa}
-body{margin:0}*{box-sizing:border-box}main{max-width:960px;margin:0 auto;padding:24px}
-a{color:#005e80}a:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #e9a445;outline-offset:3px}
-h1{font-size:clamp(2rem,5vw,3rem)}p{line-height:1.6}
-.hero{background:#143e53;color:white;border-radius:20px;padding:32px;margin:20px 0}
-.hero a{color:#fbd887}.pathways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:18px}
-article,form{background:white;border:1px solid #d2e3e8;border-radius:14px;padding:20px;margin:16px 0}
-label{display:block;font-weight:600;margin-bottom:8px}
-select,button{font:inherit;padding:12px;border:1px solid #9bbcc6;border-radius:8px}
-button{background:#006b83;color:white;border:0;cursor:pointer}
-small{color:#3c6070}.tag{color:#2e6a78;font-weight:700}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d2e3e8;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#3c6070;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #b5cdd4}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{font-weight:600;text-decoration:none}
-</style></head><body><main>
-<nav><a href="/">Home</a> · <a href="/learn/">School STEM</a> ·
-<a href="/videos/?level=Adult+Education">Adult Video Tutorials</a> ·
-<a href="/studio/lessons/">Contribute a Translation</a> ·
-<a href="/learn/progress">Device Progress</a></nav>
-<section class="hero"><small style="color:#c5edf0">TECHDIALECT ADULT EDUCATION</small>
-<h1>Technology skills for everyday life</h1>
-<p>Learn at your own pace, whether you are just starting with smartphones or want to grow a business using digital tools.</p>
-<p>Read the English starter lessons now. Reviewed Nigerian-language editions appear as language and technical specialists publish them.</p>
-</section>
-<form method="get" action="/learn/adults">
-<label for="language">Choose a language for available reviewed lessons</label>
-<select id="language" name="language"><option value="">English source material</option>
-<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option><% }); %>
-</select><button type="submit">Apply language</button>
-<p><small>Selecting a language does not mean every lesson is translated yet. Unavailable reviewed editions retain clear English content.</small></p></form>
-<h2>Choose a practical learning track</h2>
-<div class="pathways">
-<% pathways.forEach(function(path) { %>
-<article><p class="tag"><%= path.lesson_slugs.length %> short lessons</p>
-<h3><a href="/learn/path/<%= path.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= path.title %></a></h3>
-<p><%= path.description %></p></article>
-<% }); %></div>
-<h2>All adult technology lessons</h2>
-<% lessons.forEach(function(lesson) { %>
-<article data-lesson="<%= lesson.slug %>"><h3>
-<a href="/learn/<%= lesson.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= lesson.title %></a></h3>
-<p><small><%= lesson.subject %></small></p>
-<p><%= lesson.concept %></p><p class="progress-indicator">Not practiced yet</p></article>
-<% }); %>
-<p><small>No fees, accounts or student identity are needed to read starter lessons. Practice results stay on this device.
-Contributors must sign in with an approved account to submit translations.</small></p>
-<script src="/learn/progress.js" defer></script>
-<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Everyday Tech Learning | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span class="brand-wordmark">tech<span>dialect</span>.</span>
+      </a>
+      <nav class="nav-links" aria-label="Learning navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults" aria-current="page">Everyday Tech</a>
+        <a href="/videos/?level=<%= encodeURIComponent(adultLevel) %>">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-dark btn-sm" href="/studio/lessons/">Contribute</a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav class="mobile-drawer" aria-label="Mobile navigation">
+            <a href="/learn/">Lessons</a>
+            <a href="/learn/adults" aria-current="page">Everyday Tech</a>
+            <a href="/videos/?level=<%= encodeURIComponent(adultLevel) %>">Videos</a>
+            <a href="/learn/progress">Progress</a>
+            <a href="/studio/lessons/">Contribute</a>
+            <a href="/login">Sign in</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-band">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">TechDialect Everyday Tech</p>
+          <h1>Technology skills for <em>everyday life.</em></h1>
+          <p class="hero-lead">Learn at your own pace — whether you are just starting with smartphones, staying safe online, managing work, or using AI tools in familiar languages.</p>
+          <div class="hero-actions">
+            <a href="#tracks" class="btn btn-primary">Choose a track</a>
+            <a href="/videos/?level=<%= encodeURIComponent(adultLevel) %>" class="btn btn-ghost-light">Watch tutorials →</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Everyday Tech progress">
+          <p class="hero-panel-label">Your track progress</p>
+          <div class="hero-panel-stat" id="pathway-progress-stat">0 / <%= lessons.length %></div>
+          <p class="hero-panel-sub" id="pathway-progress">Reading saved device progress...</p>
+          <div class="hero-progress-track" aria-hidden="true">
+            <div class="hero-progress-fill" id="pathway-progress-bar"></div>
+          </div>
+          <div class="hero-panel-foot">
+            <span style="color:#c8d2ea">No account needed</span>
+            <a href="/learn/progress">Full report →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="section-tight" aria-label="Language filter">
+        <div class="toolbar">
+          <form method="get" action="/learn/adults" class="form-inline" style="width:100%;justify-content:space-between">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px">
+              <div class="field">
+                <label for="language">Language for reviewed lessons</label>
+                <select id="language" name="language" class="select-control">
+                  <option value="">English source material</option>
+                  <% languages.forEach(function(lang) { %>
+                  <option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Apply language</button>
+            </div>
+            <p class="small-note" style="max-width:40ch">Unavailable reviewed editions keep clear English starter instructions.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section-tight" id="tracks" aria-labelledby="tracks-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Focused learning paths</p>
+            <h2 id="tracks-heading">Choose a practical learning track</h2>
+          </div>
+        </div>
+        <div class="pathway-grid">
+          <% pathways.forEach(function(path, idx) { %>
+          <article class="pathway-card">
+            <div class="pathway-card-top">
+              <span class="pathway-icon" aria-hidden="true">
+                <% if (idx % 3 === 0) { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                <% } else if (idx % 3 === 1) { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <% } else { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                <% } %>
+              </span>
+              <span class="pathway-count"><%= path.lesson_slugs.length %> lessons</span>
+            </div>
+            <h3><a href="/learn/path/<%= path.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= path.title %></a></h3>
+            <p><%= path.description %></p>
+            <div class="pathway-foot">
+              <span>Open track</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="all-tech-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Step-by-step guides</p>
+            <h2 id="all-tech-heading">All Everyday Tech lessons</h2>
+            <p class="section-sub">Short practical exercises you can try immediately on your phone or computer.</p>
+          </div>
+        </div>
+        <div class="lesson-grid">
+          <% lessons.forEach(function(lesson) { %>
+          <article class="lesson-card" data-lesson="<%= lesson.slug %>">
+            <p class="lesson-meta"><%= lesson.subject %></p>
+            <h3><a href="/learn/<%= lesson.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= lesson.title %></a></h3>
+            <p class="lesson-concept"><%= lesson.concept %></p>
+            <div class="lesson-card-foot">
+              <span class="progress-indicator">Not practiced yet</span>
+              <span class="lesson-arrow" aria-hidden="true">→</span>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+        <p class="small-note mt-3">No fees, accounts, or learner identity are needed to read starter lessons. Practice results stay privately on this device. Contributors sign in with an approved account to submit translations.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/learn/progress.js" defer></script>
+</body>
+</html>

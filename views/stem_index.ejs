@@ -1,233 +1,631 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title><%= pageTitle %> | TechDialect STEM</title>
-<style>
-:root{font-family:system-ui,sans-serif;color:#182b3a;background:#f5f9fb}
-*{box-sizing:border-box}body{margin:0}.wrap{max-width:840px;margin:auto;padding:24px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px;flex-wrap:wrap}
-select,button{font:inherit}select{padding:10px;border-radius:8px;margin:6px}form button{padding:10px;border:0;border-radius:8px;background:#006887;color:white;cursor:pointer}label{display:block;margin-top:16px}
-a{color:#005c86}a:focus-visible,button:focus-visible{outline:3px solid #e38b25;outline-offset:3px}
-article,.card{background:white;border:1px solid #d7e4e9;border-radius:16px;padding:22px;margin:12px 0}
-h1{font-size:clamp(1.6rem,4vw,2.4rem)}.muted{color:#486476}.tag{font-size:.85rem;color:#306078}
-.option{display:block;width:100%;padding:14px;border:1px solid #c8d6dd;background:#fff;border-radius:10px;text-align:left;margin:9px 0;cursor:pointer;font-size:1rem}
-.option:hover{background:#edf7fa}.option.correct{border-color:#25754a;background:#e6f6ec}.option.incorrect{border-color:#9f4d40;background:#fcece9}
-.note{border-left:4px solid #e5a14a;padding:10px 14px;background:#fffaec}
-.progress-indicator{display:block;color:#285f49;font-weight:600}
-.reset-progress{border:1px solid #b4cad1;border-radius:8px;padding:8px 12px;background:#fff;margin:6px 0 16px;cursor:pointer}
-ol{padding-left:1.7rem;line-height:1.7}li{margin:9px 0}
-.audio-load{padding:12px 18px;background:#095f70;color:white;border:0;border-radius:10px;cursor:pointer}
-audio{width:100%;margin-top:10px;max-width:100%}
-.video-placeholder{padding:24px;border:0;background:#18394c;color:white;border-radius:12px;cursor:pointer;min-height:140px;width:100%;font:inherit}
-[data-video-player] iframe{aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
-.silabs-footer{margin-top:36px;padding-top:16px;border-top:1px solid #d7e4e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#486476;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c8d6dd}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{font-weight:600;text-decoration:none}
-</style></head><body><main class="wrap">
-<header><strong><a href="/" style="text-decoration:none;color:inherit">TechDialect Learn</a></strong><nav><a href="/learn/">School STEM &amp; English</a> · <a href="/learn/adults">Adult Tech Learning</a> · <a href="/learn/progress">Progress</a> · <a href="/videos/">Video Tutorials</a></nav><small id="network-status" role="status" aria-live="polite"></small></header>
-<% if (lesson) { %>
-<article data-lesson-detail="<%= lesson.slug %>"><p class="tag"><%= lesson.subject %> · <%= lesson.level %></p><h1><%= lesson.title %></h1>
-<h2><%= lesson.concept %></h2><p><%= lesson.explanation %></p>
-<% if (lesson.steps) { %>
-<section class="card" aria-label="Practical step-by-step activity"><h2>Practice step by step</h2>
-<ol><% lesson.steps.forEach(function(step) { %><li><%= step %></li><% }); %></ol>
-<h3>Try this on your device</h3><p><%= lesson.task %></p>
-<p class="muted">Practice with fictional or non-sensitive details. Do not share a password, PIN or OTP.</p>
-</section>
-<% } %>
-<form method="get"><label for="language"><%= lesson.level === 'Adult Education' ? 'Language for this technology lesson' : 'Reviewed terminology language' %></label>
-<select name="language" id="language">
-<option value="">English only</option>
-<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option><% }); %>
-</select><button type="submit">Show available reviewed content</button></form>
-<% if (edition) { %>
-<section class="card"><p class="tag">Human-reviewed <%= selectedLang %> lesson edition</p>
-<p><%= edition.explanation %></p>
-<% if (localSteps && localSteps.length) { %>
-<h3>Reviewed step-by-step guidance</h3>
-<ol><% localSteps.forEach(function(step) { %><li><%= step %></li><% }); %></ol>
-<% } %>
-<% if (localTask) { %><h3>Try this</h3><p><%= localTask %></p><% } %>
-<p><strong>Example:</strong> <%= edition.example_text %></p>
-<% if (edition.audio_url) { %>
-<div class="card" aria-label="Recorded local-language narration">
-<strong>Recorded <%= selectedLang %> audio</strong>
-<p class="muted">Made available after editorial approval. Audio is requested from its external host only when you choose to listen; internet access may be required.</p>
-<button type="button" class="audio-load" data-lesson-audio="<%= edition.audio_url %>"
-aria-label="Load <%= selectedLang %> recorded explanation">Load recorded narration</button>
-</div>
-<% } %>
-<div class="quiz" data-quiz data-language="<%= selectedLang %>" aria-label="Local-language practice">
-<h3><%= edition.question %></h3>
-<% editionChoices.forEach(function(choice, idx) { %>
-<button type="button" class="option" data-correct="<%= idx === 0 ? 'true' : 'false' %>"><%= choice %></button>
-<% }); %>
-<p role="status" aria-live="polite"></p>
-</div>
-</section>
-<% } %>
-<% if (selectedLang) { %>
-<% if (term) { %>
-<section class="card" aria-label="Verified local-language term">
-<p class="tag">Published terminology · <%= selectedLang %></p>
-<strong><%= term.local_text %></strong>
-<% if (term.dialect) { %><p class="muted">Dialect: <%= term.dialect %></p><% } %>
-</section>
-<% } else { %>
-<p class="note">No reviewed <%= selectedLang %> terminology has been published for this concept. The English explanation remains available.</p>
-<% } %>
-<% } %>
-<% if (lesson.level === 'Adult Education' && selectedLang && !edition) { %>
-<p class="note">A fully reviewed <%= selectedLang %> version is not yet available. The English instructions below are the original learning material.</p>
-<% } %>
-<p class="note"><%= edition ? 'The English version remains available for comparison.' : 'English source lesson. Local-language editions will appear only after specialist review.' %></p>
-<div class="quiz" data-quiz data-language="English" aria-label="English practice">
-<h3>Check your understanding</h3><p><%= lesson.question %></p>
-<% lesson.options.forEach(function(option, idx) { %>
-<button type="button" class="option" data-correct="<%= idx === lesson.answer ? 'true' : 'false' %>"><%= option %></button>
-<% }); %>
-<p role="status" aria-live="polite"></p></div>
-<% if (tutorials && tutorials.length) { %>
-<section aria-label="Related video tutorials"><h2>Watch a related tutorial</h2>
-<% tutorials.forEach(function(tutorial) { %>
-<div class="card"><h3><%= tutorial.title %></h3><p class="muted"><%= tutorial.language %></p>
-<% if (tutorial.description) { %><p><%= tutorial.description %></p><% } %>
-<div data-video-player>
-<button type="button" class="video-placeholder" data-youtube-id="<%= tutorial.video_id %>"
- aria-label="Load YouTube video: <%= tutorial.title %>">▶ Play YouTube tutorial</button>
-</div><p class="muted">Video is loaded only when you select Play. Internet is required.</p>
-<a href="https://www.youtube.com/watch?v=<%= tutorial.video_id %>"
- target="_blank" rel="noopener noreferrer">Open on YouTube</a></div>
-<% }); %></section>
-<% } else { %><p class="muted">No YouTube tutorials have been published for this lesson yet.
-<a href="/videos/">Browse the video library</a>.</p><% } %>
-</article>
-<% } else { %>
-<h1>Learn with TechDialect</h1>
-<p class="muted">Choose school STEM, English Language foundations, or practical technology learning for adults. All Nigerian-language editions must be reviewed before publication.</p>
-<article><h2>Technology for adults, in familiar languages</h2>
-<p>Learn how to use a smartphone, stay safe online, manage work and use AI tools.</p>
-<p><a href="/learn/adults">Explore Adult Education →</a></p></article>
-<h2>School STEM &amp; English (pilot lessons)</h2>
-<% schoolPathways.forEach(function(path) { %>
-<article class="pathway"><p class="tag"><%= path.level %> · <%= path.lesson_slugs.length %> lessons</p>
-<h3><a href="/learn/path/<%= path.slug %>"><%= path.title %></a></h3>
-<p><%= path.description %></p></article>
-<% }); %>
-<h2>School lesson library</h2>
-<p id="learning-progress" role="status" aria-live="polite"></p>
-<button type="button" id="clear-progress" class="reset-progress">Clear progress on this device</button>
-<% schoolLessons.forEach(function(item) { %><article data-lesson="<%= item.slug %>"><p class="tag"><%= item.subject %> · <%= item.level %></p>
-<h2><a href="/learn/<%= item.slug %>"><%= item.title %></a></h2>
-<p><%= item.concept %></p><small class="progress-indicator">Not practiced yet</small></article><% }); %>
-<% } %>
-<script src="/videos/embed.js" defer></script>
-<script>
-(function() {
-  document.querySelectorAll('[data-lesson-audio]').forEach(function(button) {
-    button.addEventListener('click', function() {
-      const url = button.getAttribute('data-lesson-audio');
-      if (!url || !url.startsWith('https://')) return;
-      const audio = document.createElement('audio');
-      audio.controls = true;
-      audio.preload = 'none';
-      audio.src = url;
-      audio.setAttribute('aria-label', button.getAttribute('aria-label') || 'Lesson narration');
-      button.replaceWith(audio);
-      audio.focus();
-    });
-  });
-  const progressKey = 'techdialect-stem-progress-v1';
-  function readProgress() {
-    try {
-      const value = JSON.parse(localStorage.getItem(progressKey) || '{}');
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch (e) { return {}; }
-  }
-  const attemptsKey = 'techdialect-stem-attempts-v1';
-  function recordAttempt(slug, language, correct) {
-    try {
-      const stats = JSON.parse(localStorage.getItem(attemptsKey) || '{}');
-      const saved = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
-      const key = slug + '|' + language;
-      const previous = saved[key] && typeof saved[key] === 'object' ? saved[key] : {};
-      saved[key] = {total: Math.max(0, Number(previous.total) || 0) + 1,
-                    correct: Math.max(0, Number(previous.correct) || 0) + (correct ? 1 : 0)};
-      localStorage.setItem(attemptsKey, JSON.stringify(saved));
-    } catch (e) {}
-  }
-  function saveProgress(slug, language) {
-    try {
-      const saved = readProgress();
-      saved[slug + '|' + language] = true;
-      localStorage.setItem(progressKey, JSON.stringify(saved));
-    } catch (e) {}
-  }
-  function refreshProgress() {
-    const saved = readProgress();
-    let completed = 0;
-    const items = document.querySelectorAll('[data-lesson]');
-    items.forEach(function(item) {
-      const isDone = Object.keys(saved).some(function(key) {
-        return key.startsWith(item.dataset.lesson + '|') && saved[key] === true;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title><%= pageTitle %> | TechDialect Learn</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span class="brand-wordmark">tech<span>dialect</span>.</span>
+      </a>
+      <nav class="nav-links" aria-label="Learning navigation">
+        <a href="/learn/" <%= !lesson ? 'aria-current="page"' : '' %>>Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+      <div class="topbar-right">
+        <span id="network-status" role="status" aria-live="polite" class="net-status"></span>
+        <a class="btn btn-dark btn-sm" href="/studio/lessons/">Contribute</a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav class="mobile-drawer" aria-label="Mobile navigation">
+            <a href="/learn/" <%= !lesson ? 'aria-current="page"' : '' %>>Lessons</a>
+            <a href="/learn/adults">Everyday Tech</a>
+            <a href="/videos/">Videos</a>
+            <a href="/learn/progress">Progress</a>
+            <a href="/studio/lessons/">Contribute</a>
+            <a href="/login">Sign in</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <% if (lesson) { %>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/learn/">Lessons</a>
+        <span aria-hidden="true">/</span>
+        <% if (lesson.level === adultLevel) { %>
+          <a href="/learn/adults">Everyday Tech</a>
+          <span aria-hidden="true">/</span>
+        <% } %>
+        <span><%= lesson.subject %></span>
+      </nav>
+
+      <div class="reader-layout" data-lesson-detail="<%= lesson.slug %>">
+        <div class="reader-main">
+          <article class="reader-card">
+            <p class="reader-kicker"><%= lesson.subject %> · <%= lesson.level %></p>
+            <h1><%= lesson.title %></h1>
+            <p class="reader-concept"><%= lesson.concept %></p>
+            <p class="reader-prose"><%= lesson.explanation %></p>
+
+            <% if (lesson.steps && lesson.steps.length) { %>
+            <section class="mt-3" aria-label="Practical step-by-step activity">
+              <h2>Practice step by step</h2>
+              <ol class="step-list">
+                <% lesson.steps.forEach(function(step) { %>
+                <li><span><%= step %></span></li>
+                <% }); %>
+              </ol>
+              <% if (lesson.task) { %>
+              <div class="callout callout-info mt-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <div>
+                  <strong>Try this on your device:</strong> <%= lesson.task %>
+                  <div class="small-note mt-1" style="color:inherit;opacity:.85">Practice with fictional or non-sensitive details. Never enter a real password, PIN, or OTP.</div>
+                </div>
+              </div>
+              <% } %>
+            </section>
+            <% } %>
+          </article>
+
+          <% if (edition) { %>
+          <section class="edition-card" aria-label="Reviewed local-language edition">
+            <p class="reader-kicker">Human-reviewed <%= selectedLang %> edition</p>
+            <p class="reader-prose"><%= edition.explanation %></p>
+            <% if (localSteps && localSteps.length) { %>
+            <h3 class="mt-2">Reviewed step-by-step guidance</h3>
+            <ol class="step-list">
+              <% localSteps.forEach(function(step) { %>
+              <li><span><%= step %></span></li>
+              <% }); %>
+            </ol>
+            <% } %>
+            <% if (localTask) { %>
+            <h3 class="mt-2">Try this</h3>
+            <p class="reader-prose"><%= localTask %></p>
+            <% } %>
+            <% if (edition.example_text) { %>
+            <div class="callout callout-success mt-2">
+              <div><strong>Example:</strong> <%= edition.example_text %></div>
+            </div>
+            <% } %>
+            <% if (edition.audio_url) { %>
+            <div class="audio-card" aria-label="Recorded local-language narration">
+              <strong>Recorded <%= selectedLang %> audio</strong>
+              <p class="small-note">Approved by editorial reviewers. Audio loads from its host only when you choose to listen.</p>
+              <button type="button" class="audio-load" data-lesson-audio="<%= edition.audio_url %>"
+                aria-label="Load <%= selectedLang %> recorded explanation">Load recorded narration</button>
+            </div>
+            <% } %>
+            <div class="quiz-card mt-2" data-quiz data-language="<%= selectedLang %>" aria-label="Local-language practice">
+              <h3><%= selectedLang %> practice check</h3>
+              <p class="quiz-prompt"><%= edition.question %></p>
+              <% editionChoices.forEach(function(choice, idx) { %>
+              <button type="button" class="option" data-correct="<%= idx === 0 ? 'true' : 'false' %>"><span class="option-text"><%= choice %></span></button>
+              <% }); %>
+              <p class="quiz-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+          <% } %>
+
+          <% if (selectedLang) { %>
+            <% if (term) { %>
+            <section class="panel-card" aria-label="Verified local-language term">
+              <p class="reader-kicker">Published terminology · <%= selectedLang %></p>
+              <h2 style="font-size:1.35rem;margin-bottom:4px"><%= term.local_text %></h2>
+              <% if (term.dialect) { %><p class="small-note">Dialect: <%= term.dialect %></p><% } %>
+            </section>
+            <% } else { %>
+            <div class="callout" role="note">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              <span>No reviewed <%= selectedLang %> terminology has been published for this concept yet. The English explanation remains available below.</span>
+            </div>
+            <% } %>
+          <% } %>
+
+          <% if (lesson.level === adultLevel && selectedLang && !edition) { %>
+          <div class="callout" role="note">
+            <span>A fully reviewed <%= selectedLang %> edition is not yet available. The English instructions above are the verified source material.</span>
+          </div>
+          <% } %>
+
+          <div class="callout <%= edition ? 'callout-info' : '' %>" role="note">
+            <span><%= edition ? 'The English source lesson and quiz remain available for side-by-side comparison.' : 'English source lesson. Local-language editions appear here only after specialist human review.' %></span>
+          </div>
+
+          <section class="quiz-card" data-quiz data-language="English" aria-label="English practice">
+            <p class="reader-kicker">Quick check · English</p>
+            <h3>Check your understanding</h3>
+            <p class="quiz-prompt"><%= lesson.question %></p>
+            <% lesson.options.forEach(function(option, idx) { %>
+            <button type="button" class="option" data-correct="<%= idx === lesson.answer ? 'true' : 'false' %>"><span class="option-text"><%= option %></span></button>
+            <% }); %>
+            <p class="quiz-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="panel-card" aria-label="Related video tutorials">
+            <p class="reader-kicker">Watch &amp; reinforce</p>
+            <h2>Related video tutorials</h2>
+            <% if (tutorials && tutorials.length) { %>
+              <% tutorials.forEach(function(tutorial) { %>
+              <div class="inline-video-card">
+                <div class="video-stage" data-video-player>
+                  <button type="button" class="video-placeholder" data-youtube-id="<%= tutorial.video_id %>"
+                    aria-label="Load YouTube video: <%= tutorial.title %>">
+                    <span class="play-circle" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                    <span class="play-label">Play tutorial on YouTube</span>
+                  </button>
+                </div>
+                <div class="video-body">
+                  <p class="video-meta"><%= tutorial.language %></p>
+                  <h3><%= tutorial.title %></h3>
+                  <% if (tutorial.description) { %><p class="video-desc"><%= tutorial.description %></p><% } %>
+                  <div class="video-foot">
+                    <span class="small-note">Loads only when you click Play.</span>
+                    <a href="https://www.youtube.com/watch?v=<%= tutorial.video_id %>" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+                  </div>
+                </div>
+              </div>
+              <% }); %>
+            <% } else { %>
+              <p class="muted mt-1">No YouTube tutorials have been linked to this lesson yet. <a href="/videos/">Browse the video library →</a></p>
+            <% } %>
+          </section>
+        </div>
+
+        <aside class="reader-aside" aria-label="Lesson tools and details">
+          <div class="aside-card">
+            <h2>Language</h2>
+            <form method="get">
+              <label for="language"><%= lesson.level === adultLevel ? 'Reviewed lesson edition' : 'Reviewed terminology' %></label>
+              <select name="language" id="language" class="select-control">
+                <option value="">English only</option>
+                <% languages.forEach(function(lang) { %>
+                <option value="<%= lang %>" <%= lang === selectedLang ? 'selected' : '' %>><%= lang %></option>
+                <% }); %>
+              </select>
+              <button type="submit" class="btn btn-primary">Apply language</button>
+            </form>
+          </div>
+
+          <div class="aside-card">
+            <h2>Lesson details</h2>
+            <dl class="aside-meta">
+              <div class="aside-meta-row">
+                <dt>Subject</dt>
+                <dd><%= lesson.subject %></dd>
+              </div>
+              <div class="aside-meta-row">
+                <dt>Track</dt>
+                <dd><%= lesson.level %></dd>
+              </div>
+              <div class="aside-meta-row">
+                <dt>Language</dt>
+                <dd><%= selectedLang || 'English' %></dd>
+              </div>
+              <div class="aside-meta-row">
+                <dt>Status</dt>
+                <dd id="lesson-detail-status">Not practiced yet</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="aside-card">
+            <h2>Keep going</h2>
+            <div class="aside-links">
+              <a href="<%= lesson.level === adultLevel ? '/learn/adults' : '/learn/' %>">
+                <span><%= lesson.level === adultLevel ? 'All Everyday Tech' : 'All Core Lessons' %></span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="/learn/progress">
+                <span>Device Progress</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="/videos/">
+                <span>Video Tutorials</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <% } else {
+      const subjects = [];
+      schoolLessons.forEach(function(item) {
+        if (!subjects.includes(item.subject)) subjects.push(item.subject);
       });
-      const indicator = item.querySelector('.progress-indicator');
-      if (indicator) indicator.textContent = isDone ? 'Practiced successfully ✓' : 'Not practiced yet';
-      if (isDone) completed++;
-    });
-    const status = document.getElementById('learning-progress');
-    if (status) status.textContent = completed + ' of ' + items.length + ' lessons practiced successfully on this device.';
-  }
-  const resetButton = document.getElementById('clear-progress');
-  if (resetButton) resetButton.addEventListener('click', function() {
-    if (!window.confirm('Clear saved STEM progress on this device?')) return;
-    try {
-      localStorage.removeItem(progressKey);
-      localStorage.removeItem(attemptsKey);
-    } catch (e) {}
-    refreshProgress();
-  });
-  refreshProgress();
-  document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
-    const choices = Array.from(quiz.querySelectorAll('button.option'));
-    for (let i = choices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const temp = choices[i]; choices[i] = choices[j]; choices[j] = temp;
-    }
-    const status = quiz.querySelector('[role="status"]');
-    choices.forEach(function(button) {
-      quiz.insertBefore(button, status);
+    %>
+    <section class="hero-band">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Open learning · Silab &amp; Co Technologies Ltd</p>
+          <h1>Learn clear, practical skills in <em>every language.</em></h1>
+          <p class="hero-lead">Pick any topic below and learn at your own pace — no classes, no barriers, no account needed. Every Nigerian-language edition is human-reviewed before publication.</p>
+          <div class="hero-actions">
+            <a href="#lessons" class="btn btn-primary">Browse <%= schoolLessons.length %> core lessons</a>
+            <a href="/learn/adults" class="btn btn-ghost-light">Explore Everyday Tech →</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Your device learning progress">
+          <p class="hero-panel-label">Your device progress</p>
+          <div class="hero-panel-stat" id="hero-progress-stat">0 / <%= schoolLessons.length %></div>
+          <p class="hero-panel-sub">Core lessons practiced on this device</p>
+          <div class="hero-progress-track" aria-hidden="true">
+            <div class="hero-progress-fill" id="hero-progress-bar"></div>
+          </div>
+          <div class="hero-panel-foot">
+            <span style="color:#c8d2ea">Saved privately offline</span>
+            <a href="/learn/progress">View report →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-strip" aria-label="Library overview">
+      <div class="container">
+        <div class="metrics-row">
+          <div class="metric-item">
+            <span class="metric-value"><%= schoolLessons.length %></span>
+            <span class="metric-label">Core lessons across <%= subjects.length %> subjects</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value"><%= schoolPathways.length %></span>
+            <span class="metric-label">Guided learning pathways</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">12</span>
+            <span class="metric-label">Everyday Tech starter lessons</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">Offline</span>
+            <span class="metric-label">Opened lessons stay readable</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="section-tight" aria-label="Featured track">
+        <div class="spotlight">
+          <div class="spotlight-copy">
+            <div class="spotlight-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            </div>
+            <div>
+              <p class="section-kicker">Practical digital literacy</p>
+              <h2>Everyday technology, in familiar languages</h2>
+              <p>Step-by-step guides on smartphones, online safety, digital payments, spreadsheets, documents, and AI tools for work and daily life.</p>
+            </div>
+          </div>
+          <a href="/learn/adults" class="btn btn-dark">Explore Everyday Tech →</a>
+        </div>
+      </section>
+
+      <section class="section-tight" aria-labelledby="pathways-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Structured tracks</p>
+            <h2 id="pathways-heading">Learning pathways</h2>
+            <p class="section-sub">Follow a curated sequence of short lessons from start to finish.</p>
+          </div>
+          <a href="/videos/" class="section-link">Watch video tutorials →</a>
+        </div>
+        <div class="pathway-grid">
+          <% schoolPathways.forEach(function(path, idx) { %>
+          <article class="pathway-card">
+            <div class="pathway-card-top">
+              <span class="pathway-icon" aria-hidden="true">
+                <% if (idx % 4 === 0) { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <% } else if (idx % 4 === 1) { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/><path d="M3 12h18"/></svg>
+                <% } else if (idx % 4 === 2) { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+                <% } else { %>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <% } %>
+              </span>
+              <span class="pathway-count"><%= path.lesson_slugs.length %> lessons</span>
+            </div>
+            <h3><a href="/learn/path/<%= path.slug %>"><%= path.title %></a></h3>
+            <p><%= path.description %></p>
+            <div class="pathway-foot">
+              <span>Start pathway</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+      </section>
+
+      <section class="section" id="lessons" aria-labelledby="lessons-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Open library</p>
+            <h2 id="lessons-heading">All core lessons</h2>
+            <p class="section-sub">Filter by subject or search for a topic to jump straight into a short lesson and quiz.</p>
+          </div>
+        </div>
+
+        <div class="toolbar" role="search" aria-label="Filter core lessons">
+          <div class="filter-tabs" role="group" aria-label="Filter by subject">
+            <button type="button" class="filter-tab" data-filter-subject="all" aria-pressed="true">All subjects</button>
+            <% subjects.forEach(function(subject) { %>
+            <button type="button" class="filter-tab" data-filter-subject="<%= subject %>" aria-pressed="false"><%= subject %></button>
+            <% }); %>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <label for="lesson-search" class="sr-only">Search lessons</label>
+            <input type="search" id="lesson-search" class="search-input" placeholder="Search lessons...">
+          </div>
+        </div>
+
+        <div class="progress-toolbar">
+          <p id="learning-progress" role="status" aria-live="polite"></p>
+          <button type="button" id="clear-progress" class="btn btn-danger-ghost btn-sm">Clear device progress</button>
+        </div>
+
+        <div class="lesson-grid" id="lesson-grid">
+          <% schoolLessons.forEach(function(item) { %>
+          <article class="lesson-card" data-lesson="<%= item.slug %>" data-subject="<%= item.subject %>" data-search="<%= (item.title + ' ' + item.concept + ' ' + item.subject).toLowerCase() %>">
+            <p class="lesson-meta"><%= item.subject %></p>
+            <h3><a href="/learn/<%= item.slug %>"><%= item.title %></a></h3>
+            <p class="lesson-concept"><%= item.concept %></p>
+            <div class="lesson-card-foot">
+              <span class="progress-indicator">Not practiced yet</span>
+              <span class="lesson-arrow" aria-hidden="true">→</span>
+            </div>
+          </article>
+          <% }); %>
+          <div class="empty-state" id="lessons-empty" hidden>
+            <h3>No lessons match your filter</h3>
+            <p class="mt-1">Try a different keyword or view all subjects.</p>
+            <button type="button" id="reset-filters" class="btn btn-secondary btn-sm mt-2">Reset filters</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <% } %>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+        <a href="/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/videos/embed.js" defer></script>
+  <script>
+  (function() {
+    document.querySelectorAll('[data-lesson-audio]').forEach(function(button) {
       button.addEventListener('click', function() {
-        choices.forEach(function(item) {
-          item.disabled = true;
-          item.classList.toggle('correct', item.dataset.correct === 'true');
-          item.classList.toggle('incorrect', item === button && item.dataset.correct !== 'true');
-        });
-        status.textContent = button.dataset.correct === 'true'
-          ? 'Correct! Well done.'
-          : 'Not quite. The correct answer is highlighted.';
-        const detail = document.querySelector('[data-lesson-detail]');
-        if (detail) {
-          const language = quiz.dataset.language || 'English';
-          const correct = button.dataset.correct === 'true';
-          recordAttempt(detail.dataset.lessonDetail, language, correct);
-          if (correct) saveProgress(detail.dataset.lessonDetail, language);
-        }
+        const url = button.getAttribute('data-lesson-audio');
+        if (!url || !url.startsWith('https://')) return;
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = url;
+        audio.setAttribute('aria-label', button.getAttribute('aria-label') || 'Lesson narration');
+        button.replaceWith(audio);
+        audio.focus();
       });
     });
-  });
-  const el = document.getElementById('network-status');
-  function setConnection() {
-    if(el) el.textContent = navigator.onLine ? 'Online' : 'Offline: saved lessons only';
-  }
-  window.addEventListener('online', setConnection);
-  window.addEventListener('offline', setConnection);
-  setConnection();
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/learn/sw.js', {scope:'/learn/'})
-        .catch(function() { if(el) el.textContent = 'Offline downloads unavailable'; });
+
+    const progressKey = 'techdialect-stem-progress-v1';
+    const attemptsKey = 'techdialect-stem-attempts-v1';
+    function readProgress() {
+      try {
+        const value = JSON.parse(localStorage.getItem(progressKey) || '{}');
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch (e) { return {}; }
+    }
+    function recordAttempt(slug, language, correct) {
+      try {
+        const stats = JSON.parse(localStorage.getItem(attemptsKey) || '{}');
+        const saved = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
+        const key = slug + '|' + language;
+        const previous = saved[key] && typeof saved[key] === 'object' ? saved[key] : {};
+        saved[key] = {
+          total: Math.max(0, Number(previous.total) || 0) + 1,
+          correct: Math.max(0, Number(previous.correct) || 0) + (correct ? 1 : 0)
+        };
+        localStorage.setItem(attemptsKey, JSON.stringify(saved));
+      } catch (e) {}
+    }
+    function saveProgress(slug, language) {
+      try {
+        const saved = readProgress();
+        saved[slug + '|' + language] = true;
+        localStorage.setItem(progressKey, JSON.stringify(saved));
+      } catch (e) {}
+    }
+    function isLessonDone(saved, slug) {
+      return Object.keys(saved).some(function(key) {
+        return key.startsWith(slug + '|') && saved[key] === true;
+      });
+    }
+    function refreshProgress() {
+      const saved = readProgress();
+      let completed = 0;
+      const items = document.querySelectorAll('[data-lesson]');
+      items.forEach(function(item) {
+        const done = isLessonDone(saved, item.dataset.lesson);
+        item.classList.toggle('is-done', done);
+        const indicator = item.querySelector('.progress-indicator');
+        if (indicator) indicator.textContent = done ? 'Practiced ✓' : 'Not practiced yet';
+        if (done) completed++;
+      });
+      const status = document.getElementById('learning-progress');
+      if (status) {
+        status.textContent = completed + ' of ' + items.length + ' lessons practiced successfully on this device.';
+      }
+      const heroStat = document.getElementById('hero-progress-stat');
+      if (heroStat) heroStat.textContent = completed + ' / ' + items.length;
+      const heroBar = document.getElementById('hero-progress-bar');
+      if (heroBar && items.length) {
+        heroBar.style.width = Math.round((completed / items.length) * 100) + '%';
+      }
+      const detail = document.querySelector('[data-lesson-detail]');
+      const detailStatus = document.getElementById('lesson-detail-status');
+      if (detail && detailStatus) {
+        const done = isLessonDone(saved, detail.dataset.lessonDetail);
+        detailStatus.textContent = done ? 'Practiced ✓' : 'Not practiced yet';
+        detailStatus.style.color = done ? 'var(--success)' : '';
+      }
+    }
+
+    const resetButton = document.getElementById('clear-progress');
+    if (resetButton) resetButton.addEventListener('click', function() {
+      if (!window.confirm('Clear saved learning progress on this device?')) return;
+      try {
+        localStorage.removeItem(progressKey);
+        localStorage.removeItem(attemptsKey);
+      } catch (e) {}
+      refreshProgress();
     });
-  }
-})();
-</script><footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer></main></body></html>
+
+    // Interactive subject filter + live search on the hub
+    const filterTabs = Array.from(document.querySelectorAll('[data-filter-subject]'));
+    const searchInput = document.getElementById('lesson-search');
+    const emptyState = document.getElementById('lessons-empty');
+    const resetFiltersBtn = document.getElementById('reset-filters');
+    let activeSubject = 'all';
+
+    function applyFilters() {
+      const cards = Array.from(document.querySelectorAll('#lesson-grid [data-lesson]'));
+      if (!cards.length) return;
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(function(card) {
+        const matchesSubject = activeSubject === 'all' || card.dataset.subject === activeSubject;
+        const matchesQuery = !query || (card.dataset.search || '').includes(query);
+        const show = matchesSubject && matchesQuery;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      if (emptyState) emptyState.hidden = visible > 0;
+    }
+
+    filterTabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        activeSubject = tab.dataset.filterSubject || 'all';
+        filterTabs.forEach(function(btn) {
+          btn.setAttribute('aria-pressed', btn === tab ? 'true' : 'false');
+        });
+        applyFilters();
+      });
+    });
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', function() {
+      activeSubject = 'all';
+      if (searchInput) searchInput.value = '';
+      filterTabs.forEach(function(btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.filterSubject === 'all' ? 'true' : 'false');
+      });
+      applyFilters();
+    });
+
+    refreshProgress();
+
+    // Interactive quizzes with shuffled choices and letter keys
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
+      const choices = Array.from(quiz.querySelectorAll('button.option'));
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = choices[i]; choices[i] = choices[j]; choices[j] = temp;
+      }
+      const status = quiz.querySelector('[role="status"]');
+      choices.forEach(function(button, idx) {
+        const keyBadge = document.createElement('span');
+        keyBadge.className = 'option-key';
+        keyBadge.setAttribute('aria-hidden', 'true');
+        keyBadge.textContent = letters[idx] || String(idx + 1);
+        button.insertBefore(keyBadge, button.firstChild);
+        quiz.insertBefore(button, status);
+        button.addEventListener('click', function() {
+          choices.forEach(function(item) {
+            item.disabled = true;
+            item.classList.toggle('correct', item.dataset.correct === 'true');
+            item.classList.toggle('incorrect', item === button && item.dataset.correct !== 'true');
+          });
+          const correct = button.dataset.correct === 'true';
+          if (status) {
+            status.textContent = correct
+              ? '✓ Correct! Well done.'
+              : '× Not quite. The correct answer is highlighted.';
+            status.classList.toggle('is-correct', correct);
+            status.classList.toggle('is-incorrect', !correct);
+          }
+          const detail = document.querySelector('[data-lesson-detail]');
+          if (detail) {
+            const language = quiz.dataset.language || 'English';
+            recordAttempt(detail.dataset.lessonDetail, language, correct);
+            if (correct) saveProgress(detail.dataset.lessonDetail, language);
+            refreshProgress();
+          }
+        });
+      });
+    });
+
+    const el = document.getElementById('network-status');
+    function setConnection() {
+      if (!el) return;
+      if (navigator.onLine) {
+        el.textContent = '';
+        el.dataset.state = 'online';
+      } else {
+        el.textContent = 'Offline mode';
+        el.dataset.state = 'offline';
+      }
+    }
+    window.addEventListener('online', setConnection);
+    window.addEventListener('offline', setConnection);
+    setConnection();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/learn/sw.js', {scope: '/learn/'})
+          .catch(function() {
+            if (el) {
+              el.textContent = 'Offline unavailable';
+              el.dataset.state = 'offline';
+            }
+          });
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

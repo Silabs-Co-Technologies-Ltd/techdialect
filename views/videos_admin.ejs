@@ -1,20 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manage STEM Videos | TechDialect</title>
+<title>Manage Videos | TechDialect</title>
 <style>
-body{font:16px system-ui,sans-serif;color:#183545;background:#f5f9fb;margin:0}
-main{max-width:980px;margin:auto;padding:24px}h1{font-size:clamp(1.5rem,4vw,2.2rem)}
-article{background:white;border:1px solid #d7e4e9;border-radius:14px;padding:20px;margin:16px 0}
-label{display:block;font-weight:600;margin:14px 0 5px}
-input,select,textarea{font:inherit;padding:10px;border:1px solid #abc2cc;border-radius:9px;box-sizing:border-box;width:100%}
-button{font:inherit;padding:10px 14px;background:#065c76;color:white;border:0;border-radius:9px;cursor:pointer}
-button.secondary{background:#355a6a}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-a{color:#006182}a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e9ac43;outline-offset:3px}
-.note{color:#4c6976;font-size:.9rem}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d7e4e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#4c6976;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
+body{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1a2e;background:#f5f7ff;margin:0}
+main{max-width:980px;margin:auto;padding:24px}h1{font-size:clamp(1.5rem,4vw,2.2rem);color:#1a1a2e}
+article{background:white;border:1px solid #dbe2f0;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(26,26,46,.04)}
+label{display:block;font-weight:600;margin:14px 0 5px;color:#1a1a2e}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #c6d0e6;border-radius:9px;box-sizing:border-box;width:100%}
+button{font:inherit;padding:10px 16px;background:linear-gradient(135deg,#e85d04,#f48c06);color:white;border:0;border-radius:9px;font-weight:700;cursor:pointer}
+button.secondary{background:#1a1a2e}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+a{color:#1e2fa3;font-weight:600;text-decoration:none}a:hover{color:#e85d04;text-decoration:underline}a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #f48c06;outline-offset:3px}
+.note{color:#525d75;font-size:.9rem}
+.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2f0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#525d75;flex-wrap:wrap}
+.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c6d0e6}
 .silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{font-weight:600;text-decoration:none}
+.silabs-footer a{font-weight:700;text-decoration:none;color:#1a1a2e}
 </style></head><body><main>
 <p><a href="/videos/">← Public video library</a> · <a href="/admin">Admin panel</a></p>
 <h1>Manage YouTube Tutorials</h1><p>Paste your YouTube video URL, choose a language and optionally connect it to a STEM lesson.
@@ -31,7 +31,7 @@ placeholder="https://www.youtube.com/watch?v=..." required>
 <% languages.forEach(function(lang) { %><option value="<%= lang %>"><%= lang %></option><% }); %></select>
 <label for="new-lesson">Related STEM lesson (optional)</label><select id="new-lesson" name="lesson_slug">
 <option value="">General tutorial</option>
-<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>"><%= lesson.level %> · <%= lesson.title %></option><% }); %>
+<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>"><%= lesson.subject %> · <%= lesson.title %></option><% }); %>
 </select><p><button type="submit">Save tutorial draft</button></p>
 </form></article>
 <h2>Saved tutorials</h2>
@@ -52,7 +52,7 @@ name="description" maxlength="1600" rows="2"><%= item.description %></textarea>
 </select>
 <label for="lesson-<%= item.id %>">Related lesson</label><select id="lesson-<%= item.id %>" name="lesson_slug">
 <option value="">General tutorial</option>
-<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>" <%= item.lesson_slug === lesson.slug ? 'selected' : '' %>><%= lesson.level %> · <%= lesson.title %></option><% }); %></select>
+<% Object.values(lessons).forEach(function(lesson) { %><option value="<%= lesson.slug %>" <%= item.lesson_slug === lesson.slug ? 'selected' : '' %>><%= lesson.subject %> · <%= lesson.title %></option><% }); %></select>
 <p><button type="submit">Save changes (return to draft)</button></p>
 </form>
 <div class="row">

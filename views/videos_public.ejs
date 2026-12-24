@@ -1,71 +1,145 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Video Tutorials | TechDialect</title>
-<style>
-:root{font-family:system-ui,sans-serif;color:#183545;background:#f5f9fb}
-*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:0 auto;padding:24px}
-h1{font-size:clamp(1.7rem,4vw,2.5rem)}a{color:#006182}
-nav{display:flex;flex-wrap:wrap;gap:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
-.card{border:1px solid #d7e5e9;border-radius:16px;background:white;padding:20px;min-width:0}
-.card p{line-height:1.6;overflow-wrap:anywhere}
-.meta{color:#476775;font-size:.88rem}
-.video-placeholder{border:0;border-radius:12px;background:#17394c;color:#fff;
-display:flex;align-items:center;justify-content:center;flex-direction:column;
-gap:8px;min-height:190px;padding:20px;width:100%;font:inherit;cursor:pointer}
-.video-placeholder span{display:block;font-size:2rem}
-.video-player iframe{aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
-fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
-label{display:flex;flex-direction:column;gap:6px;font-weight:600}
-select,button{font:inherit}select{padding:10px;border:1px solid #9fbac5;border-radius:8px}
-button.search{padding:10px 16px;align-self:end;background:#006584;color:white;border:0;border-radius:9px;cursor:pointer}
-form{background:#fff;border:1px solid #d7e5e9;border-radius:14px;padding:18px;margin:20px 0}
-a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #e5a54b;outline-offset:3px}
-.note{font-size:.9rem;color:#476775}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d7e5e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#476775;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{font-weight:600;text-decoration:none}
-</style></head><body><main>
-<nav><a href="/">Home</a><a href="/learn/">School STEM</a>
-<a href="/learn/adults">Adult Tech Learning</a><a href="/learn/progress">My Progress</a>
-<a href="/videos/">Video Tutorials</a></nav>
-<h1>STEM Video Tutorials</h1>
-<p>Watch TechDialect tutorials hosted on YouTube, alongside the lessons they explain.</p>
-<form method="get" aria-label="Filter tutorials">
-<fieldset><label for="level">Class
-<select name="level" id="level"><option value="">All classes</option>
-<% levels.forEach(function(level) { %><option value="<%= level %>" <%= level === selectedLevel ? 'selected' : '' %>><%= level %></option><% }); %>
-</select></label>
-<label for="language">Language
-<select name="language" id="language"><option value="">All languages</option>
-<% languages.forEach(function(language) { %><option value="<%= language %>" <%= language === selectedLanguage ? 'selected' : '' %>><%= language %></option><% }); %>
-</select></label>
-<button class="search">Filter tutorials</button></fieldset>
-</form>
-<p class="meta" role="status"><%= videos.length %> tutorial<%= videos.length === 1 ? '' : 's' %> shown</p>
-<section class="grid" aria-label="Published tutorials">
-<% if (videos.length) { %>
-<% videos.forEach(function(item) {
-  const lesson = item.lesson_slug ? lessons[item.lesson_slug] : null; %>
-<article class="card"><h2><%= item.title %></h2>
-<p class="meta"><%= item.language %><% if (lesson) { %> · <%= lesson.level %> · <%= lesson.subject %><% } %></p>
-<% if (item.description) { %><p><%= item.description %></p><% } %>
-<% if (item.lesson_slug) { %><p><a href="/learn/<%= item.lesson_slug %>">Open related lesson</a></p><% } %>
-<div class="video-player" data-video-player>
-<button type="button" class="video-placeholder" data-youtube-id="<%= item.video_id %>"
-aria-label="Load YouTube video: <%= item.title %>"><span aria-hidden="true">▶</span>
-Play tutorial on YouTube</button></div>
-<p class="note">YouTube is loaded only when you select Play. It may receive browser information. Internet is required for playback.</p>
-<p><a href="https://www.youtube.com/watch?v=<%= item.video_id %>" rel="noopener noreferrer"
-target="_blank">Open this tutorial on YouTube</a></p></article>
-<% }); %>
-<% } else { %>
-<article class="card"><h2>No matching tutorials yet</h2>
-<p>Published videos will appear here after they are added by a TechDialect administrator.</p></article>
-<% } %>
-</section>
-<script src="/videos/embed.js" defer></script>
-<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Video Tutorials | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span class="brand-wordmark">tech<span>dialect</span>.</span>
+      </a>
+      <nav class="nav-links" aria-label="Learning navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/" aria-current="page">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-dark btn-sm" href="/studio/lessons/">Contribute</a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav class="mobile-drawer" aria-label="Mobile navigation">
+            <a href="/learn/">Lessons</a>
+            <a href="/learn/adults">Everyday Tech</a>
+            <a href="/videos/" aria-current="page">Videos</a>
+            <a href="/learn/progress">Progress</a>
+            <a href="/studio/lessons/">Contribute</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-band">
+      <div class="container">
+        <p class="hero-eyebrow">TechDialect Video Library</p>
+        <h1>Watch tutorials alongside the <em>lessons.</em></h1>
+        <p class="hero-lead">Curated YouTube walkthroughs paired with TechDialect topics. Videos only load when you press Play so browsing stays fast and light on data.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="section-tight" aria-label="Filter tutorials">
+        <div class="toolbar">
+          <form method="get" class="form-inline" style="width:100%;justify-content:space-between">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px">
+              <div class="field">
+                <label for="level">Track</label>
+                <select name="level" id="level" class="select-control">
+                  <option value="">All tracks</option>
+                  <% levels.forEach(function(level) { %>
+                  <option value="<%= level %>" <%= level === selectedLevel ? 'selected' : '' %>><%= level %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="field">
+                <label for="language">Language</label>
+                <select name="language" id="language" class="select-control">
+                  <option value="">All languages</option>
+                  <% languages.forEach(function(language) { %>
+                  <option value="<%= language %>" <%= language === selectedLanguage ? 'selected' : '' %>><%= language %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Filter tutorials</button>
+            </div>
+            <p class="small-note mono" role="status"><%= videos.length %> tutorial<%= videos.length === 1 ? '' : 's' %> shown</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section-tight" aria-label="Published tutorials">
+        <div class="video-grid">
+          <% if (videos.length) { %>
+            <% videos.forEach(function(item) {
+              const lesson = item.lesson_slug ? lessons[item.lesson_slug] : null; %>
+            <article class="video-card">
+              <div class="video-stage" data-video-player>
+                <button type="button" class="video-placeholder" data-youtube-id="<%= item.video_id %>"
+                  aria-label="Load YouTube video: <%= item.title %>">
+                  <span class="play-circle" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </span>
+                  <span class="play-label">Play tutorial</span>
+                </button>
+              </div>
+              <div class="video-body">
+                <p class="video-meta"><%= item.language %><% if (lesson) { %> · <%= lesson.subject %><% } %></p>
+                <h2><%= item.title %></h2>
+                <% if (item.description) { %><p class="video-desc"><%= item.description %></p><% } %>
+                <div class="video-foot">
+                  <% if (item.lesson_slug) { %>
+                  <a href="/learn/<%= item.lesson_slug %>">Open lesson →</a>
+                  <% } else { %>
+                  <span class="small-note">Standalone tutorial</span>
+                  <% } %>
+                  <a href="https://www.youtube.com/watch?v=<%= item.video_id %>" rel="noopener noreferrer" target="_blank">YouTube ↗</a>
+                </div>
+              </div>
+            </article>
+            <% }); %>
+          <% } else { %>
+            <div class="empty-state">
+              <h3>No matching tutorials yet</h3>
+              <p class="mt-1">Published videos appear here once added by a TechDialect administrator. Try clearing your filters or jump into a reading lesson.</p>
+              <div class="action-row mt-2" style="justify-content:center">
+                <a href="/videos/" class="btn btn-secondary btn-sm">Clear filters</a>
+                <a href="/learn/" class="btn btn-primary btn-sm">Browse lessons</a>
+              </div>
+            </div>
+          <% } %>
+        </div>
+        <p class="small-note mt-3">YouTube is loaded only when you select Play. Playback requires an internet connection and may share standard browser metadata with YouTube.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/videos/embed.js" defer></script>
+</body>
+</html>

@@ -1,37 +1,117 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title><%= pathway.title %> | TechDialect STEM</title>
-<style>
-body{margin:0;background:#f5f9fb;color:#183144;font-family:system-ui,sans-serif}
-main{max-width:820px;margin:0 auto;padding:24px}
-a{color:#006187}a:focus-visible{outline:3px solid #e5a14a;outline-offset:3px}
-article{padding:20px;margin:14px 0;border:1px solid #d7e4e9;border-radius:14px;background:white}
-h1{font-size:clamp(1.5rem,4vw,2.2rem)}.muted{color:#425e6e}
-.steps{display:grid;gap:12px}.progress-indicator{color:#2f6d48}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d7e4e9;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#425e6e;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c5d6dc}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{font-weight:600;text-decoration:none}
-</style></head><body><main>
-<p><a href="/learn/">← All learning pathways</a> ·
-<a href="/learn/progress">Device progress</a> ·
-<a href="/videos/">Video Tutorials</a>
-<% if (pathway.level === 'Adult Education') { %> · <a href="/learn/adults">Adult Education</a><% } %></p>
-<p class="muted"><%= pathway.level %> · Starter learning pathway</p>
-<h1><%= pathway.title %></h1><p><%= pathway.description %></p>
-<p class="muted">Follow the lessons in order. Each activity has a quick understanding check.
-Successful practice is stored only on this device.</p>
-<p id="pathway-progress" role="status" aria-live="polite"></p>
-<section class="steps" aria-label="Ordered lessons">
-<% lessons.forEach(function(lesson, idx) { %>
-<article data-lesson="<%= lesson.slug %>">
-<p class="muted">Lesson <%= idx + 1 %> of <%= lessons.length %> · <%= lesson.subject %></p>
-<h2><a href="/learn/<%= lesson.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= lesson.title %></a></h2>
-<p><%= lesson.concept %></p>
-<small class="progress-indicator">Not practiced yet</small>
-</article>
-<% }); %>
-</section>
-<script src="/learn/progress.js" defer></script>
-<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title><%= pathway.title %> | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span class="brand-wordmark">tech<span>dialect</span>.</span>
+      </a>
+      <nav class="nav-links" aria-label="Learning navigation">
+        <a href="/learn/" aria-current="page">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-dark btn-sm" href="/studio/lessons/">Contribute</a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav class="mobile-drawer" aria-label="Mobile navigation">
+            <a href="/learn/" aria-current="page">Lessons</a>
+            <a href="/learn/adults">Everyday Tech</a>
+            <a href="/videos/">Videos</a>
+            <a href="/learn/progress">Progress</a>
+            <a href="/studio/lessons/">Contribute</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-band">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Learning pathway · <%= lessons.length %> lessons</p>
+          <h1><%= pathway.title %></h1>
+          <p class="hero-lead"><%= pathway.description %></p>
+          <div class="hero-actions">
+            <% if (lessons.length) { %>
+            <a href="/learn/<%= lessons[0].slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>" class="btn btn-primary">Start first lesson</a>
+            <% } %>
+            <a href="<%= pathway.level === adultLevel ? '/learn/adults' : '/learn/' %>" class="btn btn-ghost-light">← All pathways</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Pathway progress">
+          <p class="hero-panel-label">Completion</p>
+          <div class="hero-panel-stat" id="pathway-progress-stat">0 / <%= lessons.length %></div>
+          <p class="hero-panel-sub" id="pathway-progress" role="status" aria-live="polite">Reading saved progress...</p>
+          <div class="hero-progress-track" aria-hidden="true">
+            <div class="hero-progress-fill" id="pathway-progress-bar"></div>
+          </div>
+          <div class="hero-panel-foot">
+            <span style="color:#c8d2ea">Stored locally on device</span>
+            <a href="/learn/progress">View report →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container-narrow">
+      <section class="section" aria-label="Ordered lessons">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Step-by-step sequence</p>
+            <h2>Follow these lessons in order</h2>
+            <p class="section-sub">Each lesson ends with a quick check. Successful practice stays saved privately on this device.</p>
+          </div>
+        </div>
+        <div class="chapter-list">
+          <% lessons.forEach(function(lesson, idx) { %>
+          <article class="chapter-card" data-lesson="<%= lesson.slug %>">
+            <div class="chapter-num" aria-hidden="true"><%= String(idx + 1).padStart(2, '0') %></div>
+            <div class="chapter-body">
+              <p class="lesson-meta" style="margin-bottom:2px"><%= lesson.subject %></p>
+              <h2><a href="/learn/<%= lesson.slug %><%= selectedLang ? '?language=' + encodeURIComponent(selectedLang) : '' %>"><%= lesson.title %></a></h2>
+              <p><%= lesson.concept %></p>
+            </div>
+            <div class="chapter-side">
+              <span class="progress-indicator">Not practiced yet</span>
+              <span class="lesson-arrow" aria-hidden="true">Open →</span>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/learn/progress">Progress</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/learn/progress.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import express from "express";
-import { LESSON_BY_SLUG } from "../data/catalog.js";
+import { ADULT_LEVEL, LESSON_BY_SLUG } from "../data/catalog.js";
 import { consumeFlashes, ensureCsrf, flash, parseYouTubeId, requireCsrf } from "../lib/security.js";
 import { store } from "../lib/store.js";
 
@@ -62,7 +62,8 @@ function parseFields(body) {
 }
 
 videosRouter.get("/", (req, res) => {
-  const selectedLevel = String(req.query.level || "").trim();
+  let selectedLevel = String(req.query.level || "").trim();
+  if (selectedLevel === "Adult Education") selectedLevel = ADULT_LEVEL;
   const selectedLanguage = String(req.query.language || "").trim();
   const levels = [...new Set(Object.values(LESSON_BY_SLUG).map((l) => l.level))].sort();
   const languages = getVideoLanguages();

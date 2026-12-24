@@ -1,5 +1,5 @@
 import express from "express";
-import { LESSONS, LESSON_BY_SLUG, SPECIALTIES } from "../data/catalog.js";
+import { ADULT_LEVEL, LESSONS, LESSON_BY_SLUG, SPECIALTIES } from "../data/catalog.js";
 import { ensureCsrf, requireCsrf, validateAudioUrl } from "../lib/security.js";
 import { store } from "../lib/store.js";
 
@@ -73,8 +73,8 @@ router.post("/lessons/save", requireApproved, requireCsrf, (req, res) => {
   ) {
     return res.status(400).send("Invalid lesson edition");
   }
-  if (LESSON_BY_SLUG[slug].level === "Adult Education" && (!steps.length || !task)) {
-    return res.status(400).send("Adult technology lessons need reviewed practical steps and an activity.");
+  if (LESSON_BY_SLUG[slug].level === ADULT_LEVEL && (!steps.length || !task)) {
+    return res.status(400).send("Everyday technology lessons need reviewed practical steps and an activity.");
   }
 
   const result = store.saveEdition(

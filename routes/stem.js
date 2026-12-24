@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  ADULT_LEVEL,
   LESSONS,
   LESSON_BY_SLUG,
   PATHWAYS,
@@ -42,11 +43,12 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
     cards.forEach(function (card) {
       const current = summary(card.dataset.lesson, completed, attempts);
       if (current.mastered) mastered += 1;
+      card.classList.toggle("is-done", current.mastered);
       const indicator = card.querySelector(".progress-indicator");
       if (indicator) {
         indicator.textContent = current.mastered
-          ? "Practiced successfully ✓"
-          : current.attempts ? "Keep practicing · " + current.attempts + " attempts"
+          ? "Practiced ✓"
+          : current.attempts ? "In progress · " + current.attempts + " tries"
           : "Not practiced yet";
       }
     });
@@ -54,6 +56,14 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
     if (pathStatus) {
       pathStatus.textContent = mastered + " of " + cards.length +
         " lessons practiced successfully on this device";
+    }
+    const pathStat = document.getElementById("pathway-progress-stat");
+    if (pathStat) {
+      pathStat.textContent = mastered + " / " + cards.length;
+    }
+    const pathBar = document.getElementById("pathway-progress-bar");
+    if (pathBar && cards.length) {
+      pathBar.style.width = Math.round((mastered / cards.length) * 100) + "%";
     }
     const reportRows = Array.from(document.querySelectorAll("[data-report-row]"));
     let reportMastered = 0, reportAttempts = 0, reportCorrect = 0;
@@ -63,18 +73,35 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
       reportAttempts += result.attempts;
       reportCorrect += result.correct;
       const cell = row.querySelector("[data-report-status]");
-      if (cell) cell.textContent = result.mastered
-        ? "Practiced successfully"
-        : result.attempts ? "Still practicing" : "Not practiced";
+      if (cell) {
+        cell.textContent = result.mastered
+          ? "Practiced ✓"
+          : result.attempts ? "Still practicing" : "Not practiced";
+        cell.classList.toggle("is-done", result.mastered);
+        cell.classList.toggle("is-progress", !result.mastered && result.attempts > 0);
+      }
       const score = row.querySelector("[data-report-score]");
       if (score) score.textContent = result.correct + " / " + result.attempts;
     });
+    const pct = reportRows.length ? Math.round((reportMastered / reportRows.length) * 100) : 0;
     const reportSummary = document.getElementById("report-summary");
     if (reportSummary) {
       reportSummary.textContent = reportMastered + " / " + reportRows.length +
         " lessons practiced successfully. " + reportCorrect + " correct answers out of " +
         reportAttempts + " local practice attempts.";
     }
+    const kpiPracticed = document.getElementById("kpi-practiced");
+    if (kpiPracticed) kpiPracticed.textContent = String(reportMastered);
+    const kpiTotal = document.getElementById("kpi-total");
+    if (kpiTotal) kpiTotal.textContent = String(reportRows.length);
+    const kpiCorrect = document.getElementById("kpi-correct");
+    if (kpiCorrect) kpiCorrect.textContent = String(reportCorrect);
+    const kpiAttempts = document.getElementById("kpi-attempts");
+    if (kpiAttempts) kpiAttempts.textContent = String(reportAttempts);
+    const kpiPercent = document.getElementById("kpi-percent");
+    if (kpiPercent) kpiPercent.textContent = pct + "%";
+    const reportBar = document.getElementById("report-progress-bar");
+    if (reportBar) reportBar.style.width = pct + "%";
     return {completed: completed, attempts: attempts};
   }
   function csvValue(value) {
@@ -84,7 +111,7 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
   if (download) download.addEventListener("click", function () {
     const local = render();
     const rows = [
-      ["Class", "Subject", "Lesson", "Practiced successfully", "Correct answers", "Attempts"]
+      ["Track", "Subject", "Lesson", "Practiced successfully", "Correct answers", "Attempts"]
     ];
     document.querySelectorAll("[data-report-row]").forEach(function (row) {
       const status = summary(row.dataset.slug, local.completed, local.attempts);
@@ -116,8 +143,8 @@ const PROGRESS_JS = `/* TechDialect learning progress is device-only. No cookies
   render();
 })();`;
 
-const SW_JS = `const CACHE_NAME = "techdialect-stem-v5";
-const PRECACHE = ["/learn/", "/learn/adults", "/learn/progress", "/learn/progress.js",
+const SW_JS = `const CACHE_NAME = "techdialect-stem-v7";
+const PRECACHE = ["/assets/learn.css", "/learn/", "/learn/adults", "/learn/progress", "/learn/progress.js",
   ${PATHWAYS.map((p) => JSON.stringify("/learn/path/" + p.slug)).join(", ")},
   ${LESSONS.map((l) => JSON.stringify("/learn/" + l.slug)).join(", ")}];
 self.addEventListener("install", (event) => {
@@ -135,8 +162,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
+  const isLearningAsset = url.pathname.startsWith("/learn/") || url.pathname === "/assets/learn.css";
   if (req.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith("/learn/") || url.pathname === "/learn/sw.js") return;
+      !isLearningAsset || url.pathname === "/learn/sw.js") return;
   event.respondWith(
     fetch(req).then((response) => {
       if (response.ok && response.type === "basic") {
@@ -156,8 +184,9 @@ router.get("/", (_req, res) => {
   res.render("stem_index", {
     pageTitle: "Learn",
     lesson: null,
-    schoolLessons: LESSONS.filter((x) => x.level !== "Adult Education"),
-    schoolPathways: PATHWAYS.filter((x) => x.level !== "Adult Education"),
+    adultLevel: ADULT_LEVEL,
+    schoolLessons: LESSONS.filter((x) => x.level !== ADULT_LEVEL),
+    schoolPathways: PATHWAYS.filter((x) => x.level !== ADULT_LEVEL),
   });
 });
 
@@ -168,8 +197,9 @@ router.get("/adults", (req, res) => {
     return res.status(400).send("Invalid language");
   }
   res.render("stem_adults", {
-    pathways: PATHWAYS.filter((p) => p.level === "Adult Education"),
-    lessons: LESSONS.filter((l) => l.level === "Adult Education"),
+    pathways: PATHWAYS.filter((p) => p.level === ADULT_LEVEL),
+    lessons: LESSONS.filter((l) => l.level === ADULT_LEVEL),
+    adultLevel: ADULT_LEVEL,
     languages,
     selectedLang,
   });
@@ -184,6 +214,7 @@ router.get("/path/:path_slug", (req, res) => {
   }
   res.render("stem_path", {
     pathway,
+    adultLevel: ADULT_LEVEL,
     lessons: pathway.lesson_slugs.map((slug) => LESSON_BY_SLUG[slug]),
     selectedLang,
   });
@@ -232,6 +263,7 @@ router.get("/:slug", (req, res) => {
   res.render("stem_index", {
     pageTitle: lesson.title,
     lesson,
+    adultLevel: ADULT_LEVEL,
     languages,
     selectedLang,
     term,
