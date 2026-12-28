@@ -1,499 +1,972 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="csrf-token" content="<%= csrf %>">
-<title>Techdialect · <%= selectedLang %></title>
-<meta name="description" content="Nigerian Language Dataset Engine — Building the future of local language technology.">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#e85d04">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<style>
-:root{--td:#e85d04;--primary:#0d6efd;--bg:#f5f7ff;--radius:.9rem;}
-body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;font-size:.95rem;}
-.navbar{background:linear-gradient(135deg,#1a1a2e,#16213e)!important;}
-.brand-main{font-weight:800;font-size:1.15rem;color:#fff;}.brand-main span{color:#e85d04;}
-.brand-sub{font-size:.68rem;color:#adb5bd;}
-.chip{background:#fff;border:1px solid #dee2e6;border-radius:2rem;padding:.26rem .8rem;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem;}
-.chip.streak{border-color:#f48c06;color:#e85d04;}.chip.goal{border-color:#0d6efd;color:#0d6efd;}.chip.total{border-color:#198754;color:#198754;}
-.goal-bar-wrap{background:#e9ecef;border-radius:2rem;height:9px;overflow:hidden;}
-.goal-bar{height:100%;border-radius:2rem;background:linear-gradient(90deg,#0d6efd,#20c997);transition:width .4s;}
-.goal-bar.done{background:linear-gradient(90deg,#198754,#20c997);}
-.card{border:none;border-radius:var(--radius);box-shadow:0 2px 14px rgba(0,0,0,.07);}
-.card-header{border-radius:var(--radius) var(--radius) 0 0!important;font-weight:600;font-size:.9rem;}
-.lang-pill{padding:.26rem .8rem;border-radius:2rem;font-size:.78rem;font-weight:600;text-decoration:none;border:2px solid transparent;transition:all .16s;display:inline-flex;align-items:center;gap:.3rem;}
-.lang-pill.active{background:var(--td);color:#fff;border-color:var(--td);}
-.lang-pill.inactive{background:#fff;color:#495057;border-color:#dee2e6;}
-.lang-pill.inactive:hover{border-color:var(--td);color:var(--td);}
-.quick-entry{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:var(--radius);padding:1.3rem;}
-.quick-entry .form-control,.quick-entry .form-select{background:#2a2a4a;border:1px solid #3a3a5c;color:#fff;border-radius:.5rem;}
-.quick-entry .form-control::placeholder{color:#adb5bd;}
-.quick-entry .form-control:focus,.quick-entry .form-select:focus{background:#2a2a4a;border-color:#e85d04;color:#fff;box-shadow:0 0 0 3px rgba(232,93,4,.2);}
-.quick-entry .form-select option{background:#2a2a4a;color:#fff;}
-.quick-entry label{color:#adb5bd;font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
-.save-btn{background:linear-gradient(135deg,var(--td),#f48c06);border:none;color:#fff;font-weight:700;padding:.55rem 1.4rem;border-radius:.5rem;}
-.save-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,93,4,.4);color:#fff;}
-.ai-hint{background:#2a2a4a;border:1px solid #3a3a5c;border-radius:.5rem;padding:.4rem .7rem;font-size:.82rem;margin-top:.28rem;min-height:32px;display:flex;align-items:center;gap:.5rem;}
-.ai-hint-text{color:#fff;font-weight:600;cursor:pointer;}.ai-hint-text:hover{color:#f48c06;}
-.result-box{border-radius:.75rem;padding:1rem 1.3rem;margin-top:.7rem;border-left:4px solid var(--primary);background:linear-gradient(135deg,#e8f4fd,#f0fff4);}
-.result-box.ai{border-color:#6f42c1;background:linear-gradient(135deg,#f3e8ff,#fdf0ff);}
-.result-box.fuzzy{border-color:#0d6efd;}.result-box.not_found{border-color:#dc3545;background:#fff5f5;}
-.result-local{font-size:1.45rem;font-weight:800;color:#1a1a2e;line-height:1.3;}
-.article-section{background:#fff;border-radius:var(--radius);box-shadow:0 2px 14px rgba(0,0,0,.07);margin-bottom:2rem;}
-.article-header{background:linear-gradient(135deg,#6f42c1,#0d6efd);color:#fff;padding:.9rem 1.3rem;border-radius:var(--radius) var(--radius) 0 0;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.5rem;}
-.article-pane{min-height:220px;resize:vertical;font-size:.9rem;line-height:1.7;border:2px solid #dee2e6;border-radius:.6rem;padding:.8rem;width:100%;}
-.article-pane:focus{border-color:#6f42c1;outline:none;box-shadow:0 0 0 3px rgba(111,66,193,.18);}
-.chunk-row{border-bottom:1px solid #f0f0f0;padding:.8rem 0;}.chunk-row:last-child{border-bottom:none;}
-.chunk-en{color:#495057;font-size:.87rem;line-height:1.6;}.chunk-tiv{color:#1a1a2e;font-weight:600;font-size:.93rem;line-height:1.6;}
-.badge-ai{background:#6f42c1;color:#fff;font-size:.67rem;padding:.1rem .42rem;border-radius:.3rem;}
-.badge-db{background:#198754;color:#fff;font-size:.67rem;padding:.1rem .42rem;border-radius:.3rem;}
-.progress-art{height:7px;border-radius:2rem;background:#e9ecef;overflow:hidden;margin:.6rem 0;}
-.progress-art-bar{height:100%;border-radius:2rem;width:0%;background:linear-gradient(90deg,#6f42c1,#0d6efd);transition:width .3s;}
-.art-btn{background:linear-gradient(135deg,#6f42c1,#0d6efd);border:none;color:#fff;font-weight:700;padding:.55rem 1.5rem;border-radius:.5rem;}
-.art-btn:hover{opacity:.9;color:#fff;}.art-btn:disabled{opacity:.55;cursor:not-allowed;}
-.cov-table th,.tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;}
-.cov-table td,.tbl td{vertical-align:middle!important;font-size:.8rem;}
-.export-btn{background:linear-gradient(135deg,#198754,#20c997);border:none;color:#fff;font-weight:700;padding:.5rem 1.3rem;border-radius:2rem;text-decoration:none;display:inline-block;font-size:.87rem;}
-.export-btn:hover{opacity:.9;color:#fff;}
-.big-num{font-size:2.2rem;font-weight:900;line-height:1;}
-.nav-tabs .nav-link{font-size:.83rem;font-weight:600;color:#6c757d;}
-.nav-tabs .nav-link.active{color:#1a1a2e;}
-.user-badge{border-radius:2rem;padding:.22rem .65rem;font-size:.72rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:.25rem;}
-.lb-row{display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:.5rem;}
-.lb-row:nth-child(odd){background:rgba(0,0,0,.025);}
-.lb-rank{font-size:.85rem;font-weight:800;width:22px;text-align:center;}
-@media(max-width:576px){.result-local{font-size:1.1rem;}.big-num{font-size:1.6rem;}}
-</style></head><body>
-
-<nav class="navbar navbar-dark shadow-sm py-2">
-  <div class="container-lg">
-    <a href="/" class="d-flex align-items-center gap-2" style="text-decoration:none"><span style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;flex-shrink:0;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd logo" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></span><div><div class="brand-main">Tech<span>dialect</span></div>
-    <div class="brand-sub">A PRODUCT OF SILABS.COM.NG</div></div></a>
-    <div class="d-flex align-items-center gap-2 flex-wrap mt-1 mt-sm-0">
-      <% if (streak > 0) { %><span class="chip streak"><i class="bi bi-fire"></i><%= streak %>d</span><% } %>
-      <span class="chip goal"><i class="bi bi-bullseye"></i><%= todayC %>/<%= dailyGoal %></span>
-      <span class="chip total"><i class="bi bi-database-fill"></i><%= totalCount %></span>
-      <% if (aiActive) { %><span class="chip"><i class="bi bi-cpu text-success"></i>AI on</span>
-      <% } else { %><span class="chip"><i class="bi bi-cpu text-danger"></i>DB only</span><% } %>
-      <% if (user.role === 'admin') { %>
-        <a href="/admin" class="chip text-decoration-none text-warning">
-          <i class="bi bi-shield-lock"></i>Admin
-          <% if (unreadMsgs > 0) { %><span class="badge bg-danger" style="font-size:.6rem"><%= unreadMsgs %></span><% } %>
-        </a>
-      <% } %>
-      <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank"
-         class="user-badge text-decoration-none d-flex align-items-center gap-1"
-         style="background:<%= badgeColour %>22;border:1px solid <%= badgeColour %>88;color:<%= badgeColour %>">
-        <% if (userPhoto) { %><img src="data:image/jpeg;base64,<%= userPhoto %>"
-             style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid <%= badgeColour %>">
-        <% } else { %><%= badgeEmoji %><% } %>
-        <%= badgeLabel %>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>TechDialect · <%= activeTab === 'contribute' ? 'Contribute & Translate' : 'Learning Dashboard' %></title>
+  <meta name="description" content="Learn practical skills in Nigerian languages and contribute verified translations and video tutorials on TechDialect by Silab & Co Technologies Ltd.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body>
+  <header class="topbar topbar-dark">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>
+          <span class="brand-wordmark">tech<span>dialect</span>.</span>
+          <span class="brand-sub">by silabs.com.ng</span>
+        </span>
       </a>
-      <a href="/learn/adults" class="chip text-decoration-none text-success"><i class="bi bi-phone"></i>Adult Tech Skills</a>
-      <a href="/learn/" class="chip text-decoration-none text-success"><i class="bi bi-book"></i>STEM Learn</a>
-      <a href="/videos/" class="chip text-decoration-none text-primary"><i class="bi bi-play-circle"></i>Video Tutorials</a>
-      <a href="/studio/lessons/" class="chip text-decoration-none text-primary"><i class="bi bi-journal-text"></i>Lesson Studio</a>
-      <a href="/data/" class="chip text-decoration-none text-primary"><i class="bi bi-collection"></i>Data Studio</a>
-      <% if (user.role === 'admin') { %>
-      <a href="/admin/videos/" class="chip text-decoration-none text-warning"><i class="bi bi-camera-video"></i>Manage Videos</a>
+      <nav class="nav-links" aria-label="Workspace navigation">
+        <a href="/dashboard" aria-current="page">Dashboard</a>
+        <a href="/learn/">Lessons</a>
+        <a href="/videos/">Videos</a>
+        <a href="/courses/">Courses</a>
+        <a href="/creator/">Creator Studio</a>
+        <% if (user.role === 'admin') { %><a href="/admin">Admin<% if (unreadMsgs > 0) { %> (<%= unreadMsgs %>)<% } %></a><% } %>
+      </nav>
+      <div class="topbar-right">
+        <form method="POST" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="<%= csrf %>">
+          <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+        </form>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav class="mobile-drawer" aria-label="Mobile navigation">
+            <a href="/dashboard" aria-current="page">Dashboard</a>
+            <a href="/dashboard?tab=contribute">Contribute &amp; Translate</a>
+            <a href="/learn/">Core Lessons</a>
+            <a href="/learn/adults">Everyday Tech</a>
+            <a href="/videos/">Videos</a>
+            <a href="/courses/">Courses</a>
+            <a href="/creator/">Creator Studio</a>
+            <a href="/studio/lessons/">Lesson Studio</a>
+            <a href="/data/">Data Studio</a>
+            <a href="/languages/propose">Add Language</a>
+            <a href="/contact">Contact Admin</a>
+            <% if (user.role === 'admin') { %><a href="/admin">Admin Console</a><% } %>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <% const goalPct = Math.min(Math.floor((todayC * 100) / Math.max(dailyGoal, 1)), 100); %>
+    <% const totalLessons = schoolLessons.length + adultLessons.length; %>
+
+    <section class="dash-hero">
+      <div class="container dash-hero-grid">
+        <div>
+          <p class="hero-eyebrow"><%= user.role === 'admin' ? 'Admin · Learning & Dataset Portal' : 'Learner Dashboard · silabs.com.ng' %></p>
+          <h1>Welcome back, <%= user.username %>.</h1>
+          <p>Continue learning at your own pace across <%= totalLessons %> open lessons, watch community video tutorials, or contribute translations and tutorials to grow the platform.</p>
+          <div class="hero-actions" style="margin-top:18px">
+            <a href="/learn/" class="btn btn-primary">Start learning →</a>
+            <button type="button" class="btn btn-ghost-light" data-switch-ws="contribute">Contribute terms</button>
+            <a href="/creator/" class="btn btn-ghost-light">Add a tutorial</a>
+          </div>
+        </div>
+        <div class="dash-hero-statcard" aria-label="Your learning and contribution summary">
+          <div class="dash-hero-stats">
+            <div>
+              <div class="dash-hero-num" id="dash-lessons-done">0 / <%= totalLessons %></div>
+              <div class="dash-hero-lbl">Lessons practiced</div>
+            </div>
+            <div>
+              <div class="dash-hero-num"><%= contribCount %></div>
+              <div class="dash-hero-lbl">Your term contributions</div>
+            </div>
+            <div>
+              <div class="dash-hero-num"><%= totalCount %></div>
+              <div class="dash-hero-lbl">Total library terms</div>
+            </div>
+            <div>
+              <div class="dash-hero-num"><%= creatorEligibility.publishedCount %> / <%= creatorEligibility.target %></div>
+              <div class="dash-hero-lbl">Tutorials for courses</div>
+            </div>
+          </div>
+          <div class="hero-progress-track" aria-hidden="true">
+            <div class="hero-progress-fill" id="dash-lessons-bar" style="width:0%"></div>
+          </div>
+          <div class="hero-panel-foot" style="margin-top:8px">
+            <span style="color:#c8d2ea;font-size:0.78rem"><%= badgeEmoji %> <%= badgeLabel %></span>
+            <a href="/learn/progress" style="font-size:0.78rem">Learning report →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="padding-bottom:48px">
+      <% if (flashes && flashes.length) { %>
+      <div class="flash-stack" style="margin-top:18px">
+        <% flashes.forEach(function(f) { %>
+        <div class="alert alert-<%= f.category %>" role="status">
+          <span><%= f.message %></span>
+          <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+        </div>
+        <% }); %>
+      </div>
       <% } %>
-      <a href="/languages/propose" class="chip text-decoration-none text-primary"><i class="bi bi-plus-circle"></i>Add Language</a>
-      <a href="/contact" class="chip text-decoration-none text-info"><i class="bi bi-envelope"></i>Contact</a>
-      <form method="POST" action="/logout" class="d-inline">
-        <input type="hidden" name="csrf_token" value="<%= csrf %>">
-        <button type="submit" class="chip text-decoration-none text-danger border-0 bg-white">
-          <i class="bi bi-box-arrow-right"></i><%= user.username %>
+
+      <div class="workspace-switcher" role="tablist" aria-label="Dashboard mode">
+        <button type="button" class="ws-tab" role="tab" id="wsTabLearn"
+          aria-controls="wsPanelLearn" aria-selected="<%= activeTab === 'learn' ? 'true' : 'false' %>"
+          data-ws-tab="learn">
+          <span class="ws-dot" aria-hidden="true"></span>
+          Learning Hub
         </button>
+        <button type="button" class="ws-tab" role="tab" id="wsTabContribute"
+          aria-controls="wsPanelContribute" aria-selected="<%= activeTab === 'contribute' ? 'true' : 'false' %>"
+          data-ws-tab="contribute">
+          <span class="ws-dot" aria-hidden="true"></span>
+          Contribute &amp; Translate
+        </button>
+      </div>
+
+      <!-- ── Panel 1: Learning Hub (Default for regular users) ── -->
+      <section id="wsPanelLearn" class="ws-panel" role="tabpanel" aria-labelledby="wsTabLearn" <%= activeTab === 'learn' ? '' : 'hidden' %>>
+        <% if (user.role === 'admin') { %>
+        <div class="alert alert-info mb-3" style="flex-wrap:wrap">
+          <span><strong>Admin shortcut:</strong> You are viewing the learner dashboard. Review pending users, translations, and uploaded videos in the Admin Console.</span>
+          <div class="action-row">
+            <a href="/admin" class="btn btn-royal btn-sm">Open Admin Console<% if (unreadMsgs > 0) { %> (<%= unreadMsgs %> unread)<% } %></a>
+            <a href="/admin/videos/" class="btn btn-secondary btn-sm">Manage Videos</a>
+          </div>
+        </div>
+        <% } %>
+
+        <div class="hub-grid-4" aria-label="Start learning">
+          <a href="/learn/" class="hub-card">
+            <div class="hub-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <h3>Core Lessons</h3>
+            <p><%= schoolLessons.length %> bite-sized lessons across science, maths, computing, and English with interactive practice checks.</p>
+            <span class="hub-foot"><span>Open library</span><span aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="/learn/adults" class="hub-card">
+            <div class="hub-icon accent" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            </div>
+            <h3>Everyday Tech</h3>
+            <p><%= adultLessons.length %> step-by-step guides on smartphones, online safety, digital payments, spreadsheets, and AI tools.</p>
+            <span class="hub-foot"><span>Explore guides</span><span aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="/videos/" class="hub-card">
+            <div class="hub-icon success" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <h3>Video Tutorials</h3>
+            <p><%= publishedVideosCount %> published video walkthrough<%= publishedVideosCount === 1 ? '' : 's' %> from YouTube, Vimeo, and community uploads.</p>
+            <span class="hub-foot"><span>Watch tutorials</span><span aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="/courses/" class="hub-card">
+            <div class="hub-icon dark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h3>Courses</h3>
+            <p><%= publishedCoursesCount %> structured free and premium course<%= publishedCoursesCount === 1 ? '' : 's' %> created by verified TechDialect contributors.</p>
+            <span class="hub-foot"><span>Browse courses</span><span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+
+        <section class="section-tight" style="margin-top:26px" aria-labelledby="dash-pathways-heading">
+          <div class="section-head" style="margin-bottom:14px">
+            <div>
+              <p class="section-kicker">Structured learning</p>
+              <h2 id="dash-pathways-heading">Guided pathways</h2>
+              <p class="section-sub">Follow a clear sequence of short lessons. Progress is saved privately on this device.</p>
+            </div>
+            <a href="/learn/progress" class="section-link">Full progress report →</a>
+          </div>
+          <div class="pathway-grid">
+            <% pathways.forEach(function(p) { %>
+            <article class="pathway-card" data-dash-pathway data-slugs="<%= p.lesson_slugs.join(',') %>">
+              <div class="pathway-card-top">
+                <span class="status-chip info"><%= p.level %></span>
+                <span class="pathway-count mono" data-pathway-count>0 / <%= p.lesson_slugs.length %></span>
+              </div>
+              <h3><a href="/learn/path/<%= p.slug %>"><%= p.title %></a></h3>
+              <p><%= p.description %></p>
+              <div class="goal-track" style="height:6px;margin-top:6px"><div class="goal-fill" data-pathway-bar style="width:0%"></div></div>
+              <div class="pathway-foot">
+                <span>Continue pathway</span>
+                <span aria-hidden="true">→</span>
+              </div>
+            </article>
+            <% }); %>
+          </div>
+        </section>
+
+        <section class="contrib-band" aria-labelledby="contrib-heading">
+          <div class="section-head" style="margin-bottom:0">
+            <div>
+              <p class="section-kicker">Optional · Help grow local languages</p>
+              <h2 id="contrib-heading">Want to contribute?</h2>
+              <p class="section-sub">You can stay focused on learning, or chip in whenever you like with translations, lessons, or video tutorials.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-switch-ws="contribute">Open Contribute Studio →</button>
+          </div>
+          <div class="contrib-options">
+            <div class="contrib-tile">
+              <span class="status-chip info" style="align-self:start">Dataset engine</span>
+              <h3>Translate &amp; verify terms</h3>
+              <p>Use the upgraded 3-tier lookup engine to find exact, stem, or fuzzy matches in <%= languages.length %> languages and add missing entries.</p>
+              <button type="button" class="btn btn-secondary btn-sm mt-1" style="align-self:start" data-switch-ws="contribute">Translate terms →</button>
+            </div>
+            <div class="contrib-tile">
+              <span class="status-chip ok" style="align-self:start">Community lessons</span>
+              <h3>Translate a lesson edition</h3>
+              <p>Draft local-language explanations and quiz checks for Everyday Tech and Core lessons inside Lesson Studio.</p>
+              <a href="/studio/lessons/" class="btn btn-secondary btn-sm mt-1" style="align-self:start">Open Lesson Studio →</a>
+            </div>
+            <div class="contrib-tile">
+              <span class="status-chip pending" style="align-self:start">
+                <%= creatorEligibility.unlocked ? 'Premium Courses unlocked' : (creatorEligibility.publishedCount + ' / ' + creatorEligibility.target + ' tutorials') %>
+              </span>
+              <h3>Share video tutorials</h3>
+              <p>Embed YouTube/Vimeo links or upload MP4/WebM videos. Reach <%= creatorEligibility.target %> published tutorials to unlock Premium Courses.</p>
+              <a href="/creator/" class="btn btn-secondary btn-sm mt-1" style="align-self:start">Open Creator Studio →</a>
+            </div>
+          </div>
+          <div class="subnav-links" style="justify-content:space-between;align-items:center">
+            <div class="action-row">
+              <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank" class="btn btn-secondary btn-sm"><%= badgeEmoji %> View badge</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-open-modal="photoModal">Profile photo</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-open-modal="pwModal">Change password</button>
+            </div>
+            <a href="/contact" class="small-note" style="font-weight:700;color:var(--royal)">Contact Admin →</a>
+          </div>
+        </section>
+      </section>
+
+      <!-- ── Panel 2: Contribute & Translate Workspace ── -->
+      <section id="wsPanelContribute" class="ws-panel" role="tabpanel" aria-labelledby="wsTabContribute" <%= activeTab === 'contribute' ? '' : 'hidden' %>>
+        <div class="goal-strip">
+          <div class="goal-strip-main">
+            <div class="goal-strip-top">
+              <span><strong><%= todayC %></strong> / <%= dailyGoal %> terms today · <span class="muted"><%= tDays %> active days · <%= totalCount %> total</span></span>
+              <span class="mono" style="font-weight:700;color:<%= todayC >= dailyGoal ? 'var(--success)' : 'var(--royal)' %>"><%= goalPct %>%</span>
+            </div>
+            <div class="goal-track"><div class="goal-fill <%= todayC >= dailyGoal ? 'done' : '' %>" style="width:<%= goalPct %>%"></div></div>
+          </div>
+          <div class="action-row">
+            <% if (streak > 0) { %><span class="status-chip pending"><%= streak %>d streak</span><% } %>
+            <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank" class="status-chip info" style="text-decoration:none"><%= badgeEmoji %> <%= badgeLabel %></a>
+            <span class="status-chip <%= aiActive ? 'ok' : 'neutral' %>"><%= aiActive ? 'NLLB-200 AI on' : 'Smart DB lookup' %></span>
+          </div>
+        </div>
+
+        <div class="lang-strip" aria-label="Select working language">
+          <span class="lang-strip-label">Language</span>
+          <% languages.forEach(function(lang) { %>
+          <a href="/dashboard?tab=contribute&amp;lang=<%= encodeURIComponent(lang.name) %>"
+             class="lang-tab <%= lang.name === selectedLang ? 'active' : '' %>">
+            <%= lang.name %><span><%= langCounts[lang.name] || 0 %></span>
+          </a>
+          <% }); %>
+          <a href="/languages/propose" class="lang-tab" style="margin-left:auto;border-style:dashed">+ Add language</a>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-stack">
+            <section class="quick-card" aria-label="Quick term entry">
+              <div class="quick-card-head">
+                <div>
+                  <h2>Quick entry · <%= selectedLang %></h2>
+                  <small>Submit new terms for verification in the dataset engine</small>
+                </div>
+                <span class="kbd">Ctrl + Enter</span>
+              </div>
+              <form method="POST" action="/add" id="quickForm">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <input type="hidden" name="target_lang" value="<%= selectedLang %>">
+                <div class="quick-row">
+                  <div>
+                    <label for="engInput">English term</label>
+                    <input type="text" name="english_text" id="engInput" class="input" placeholder="e.g. photosynthesis" autocomplete="off" required>
+                  </div>
+                  <div>
+                    <label for="localInput"><%= selectedLang %> translation</label>
+                    <input type="text" name="local_text" id="localInput" class="input" placeholder="Translation..." autocomplete="off" required>
+                  </div>
+                  <div>
+                    <label for="catSelect">Category</label>
+                    <select name="category" id="catSelect" class="select">
+                      <% categories.forEach(function(cat) { %><option value="<%= cat %>" <%= cat === lastCat ? 'selected' : '' %>><%= cat %></option><% }); %>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="min-height:43px">Add</button>
+                </div>
+                <div class="ai-hint" id="aiHintBox" hidden>
+                  <span id="aiHintSource">Match hint:</span>
+                  <span class="ai-hint-text" id="aiHintText" role="button" tabindex="0"></span>
+                  <span style="margin-left:auto;font-size:0.74rem;opacity:0.75">Click to fill</span>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel-card" aria-label="Lookup and translate">
+              <p class="section-kicker">Upgraded 3-tier engine · Exact, Stem, Fuzzy &amp; NLLB-200</p>
+              <h2 class="mb-2">Look up / translate — English → <%= selectedLang %></h2>
+              <form method="POST" action="/translate" class="action-row">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <input type="hidden" name="target_lang" value="<%= selectedLang %>">
+                <input type="text" name="english_text" id="lookupInput" class="input" style="flex:1;min-width:180px" placeholder="Type a word, typo, or phrase..." value="<%= lastQuery %>" maxlength="<%= maxChars %>" required>
+                <button type="submit" class="btn btn-royal">Translate</button>
+              </form>
+
+              <% if (result) { const r = result; %>
+              <div class="result-box <%= ['ai','fuzzy','not_found','error'].includes(r.status) ? r.status : '' %>">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                  <span class="status-chip <%= r.status === 'exact' ? 'ok' : (r.status === 'fuzzy' ? 'info' : (r.status === 'ai' ? 'pending' : 'err')) %>"><%= r.source %></span>
+                  <% if (r.confidence && r.status !== 'error') { %>
+                  <span class="status-chip <%= r.confidence === 'high' ? 'ok' : (r.confidence === 'medium' ? 'pending' : 'neutral') %>"><%= r.confidence %> confidence</span>
+                  <% } %>
+                </div>
+
+                <% if (r.status === 'error' || r.status === 'not_found') { %>
+                  <p style="color:<%= r.status === 'error' ? 'var(--danger)' : 'var(--ink-secondary)' %>;font-size:0.92rem"><%= r.message || '' %></p>
+                  <% if (r.status === 'not_found') { %>
+                  <div class="action-row mt-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-fill-english="<%= r.english %>">Prefill Quick Entry →</button>
+                  </div>
+                  <% } %>
+                <% } else { %>
+                  <% if (r.status === 'fuzzy' && r.original_query) { %>
+                  <p class="small-note mb-1">Closest verified match for "<em><%= r.original_query %></em>"</p>
+                  <% } %>
+                  <p class="small-note"><strong>English:</strong> <%= r.english %></p>
+                  <div class="result-local"><%= r.local %></div>
+                  <p class="small-note">Category: <%= r.category || 'General' %></p>
+                  <% if (!r.saved) { %>
+                  <form method="POST" action="/save" class="action-row mt-2">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <input type="hidden" name="english_text" value="<%= r.english %>">
+                    <input type="hidden" name="local_text" value="<%= r.local %>">
+                    <input type="hidden" name="target_lang" value="<%= r.lang %>">
+                    <select name="category" class="select" style="width:auto;min-width:160px"><% categories.forEach(function(cat) { %><option><%= cat %></option><% }); %></select>
+                    <button type="submit" class="btn btn-success-solid btn-sm">Save to dataset</button>
+                  </form>
+                  <% } %>
+                <% } %>
+
+                <% if (r.matched_terms && r.matched_terms.length) { %>
+                <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(30,47,163,0.14)">
+                  <p class="small-note"><strong>Verified terms found inside your phrase:</strong></p>
+                  <div class="glossary-chips">
+                    <% r.matched_terms.forEach(function(gt) { %>
+                    <span class="glossary-item"><strong><%= gt.english %></strong> → <span style="color:var(--royal);font-weight:700"><%= gt.local %></span></span>
+                    <% }); %>
+                  </div>
+                </div>
+                <% } %>
+
+                <% if (r.suggestions && r.suggestions.length > 1) { %>
+                <div class="suggestion-list" aria-label="Other close matches">
+                  <p class="small-note"><strong>Other close verified matches:</strong></p>
+                  <% r.suggestions.slice(r.status === 'fuzzy' ? 1 : 0).forEach(function(sg) { %>
+                  <div class="suggestion-row">
+                    <span><strong><%= sg.english %></strong> → <span style="color:var(--royal);font-weight:600"><%= sg.local %></span></span>
+                    <div class="action-row">
+                      <span class="mono muted" style="font-size:0.78rem"><%= Math.round(sg.score * 100) %>%</span>
+                      <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px;font-size:0.75rem" data-fill-pair-en="<%= sg.english %>" data-fill-pair-loc="<%= sg.local %>">Use</button>
+                    </div>
+                  </div>
+                  <% }); %>
+                </div>
+                <% } %>
+              </div>
+              <% } %>
+            </section>
+
+            <section class="table-card" style="margin-bottom:0">
+              <div class="table-card-head">
+                <h2>Recent <%= selectedLang %> entries</h2>
+                <span class="mono"><%= langCounts[selectedLang] || 0 %> total</span>
+              </div>
+              <% if (recentEntries.length) { %>
+              <div class="table-scroll table-scroll-tall">
+                <table class="data-table">
+                  <thead><tr><th>English</th><th><%= selectedLang %></th><th>Category</th><th>Edit</th></tr></thead>
+                  <tbody>
+                    <% recentEntries.forEach(function(t) { %>
+                    <tr>
+                      <td><strong><%= t.english_text %></strong><span class="subject-sub"><%= t.contributor || '—' %> · <%= t.quality_status || 'verified' %></span></td>
+                      <td style="color:var(--royal);font-weight:600"><%= t.local_text %></td>
+                      <td><span class="status-chip neutral"><%= t.category %></span></td>
+                      <td>
+                        <% if (user.role === 'admin' || user.id === t.added_by) { %>
+                        <form method="POST" action="/translations/<%= t.id %>/edit" class="inline-form">
+                          <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                          <input type="hidden" name="category" value="<%= t.category %>">
+                          <input type="text" name="local_text" class="input" style="min-width:130px;padding:6px 9px;font-size:0.86rem" value="<%= t.local_text %>" required>
+                          <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                        </form>
+                        <% } else { %>
+                        <span class="muted">—</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+              <% } else { %>
+              <div class="empty-cell">No <%= selectedLang %> entries yet. Use Quick Entry above to add the first term.</div>
+              <% } %>
+            </section>
+          </div>
+
+          <aside class="dash-stack">
+            <section class="panel-card">
+              <p class="section-kicker">Daily momentum · <%= todayDate %></p>
+              <h2 class="mb-2">Your progress</h2>
+              <div class="today-nums">
+                <div><div class="today-num" style="color:var(--royal)"><%= todayC %></div><div class="small-note">Today</div></div>
+                <div><div class="today-num" style="color:var(--success)"><%= dailyGoal %></div><div class="small-note">Goal</div></div>
+                <div><div class="today-num" style="color:var(--accent)"><%= streak %></div><div class="small-note">Streak</div></div>
+              </div>
+              <div class="goal-track"><div class="goal-fill <%= todayC >= dailyGoal ? 'done' : '' %>" style="width:<%= goalPct %>%"></div></div>
+              <p class="small-note mt-1" style="text-align:center">
+                <% const rem = dailyGoal - todayC; %>
+                <% if (rem > 0) { %><strong style="color:var(--royal)"><%= rem %> more</strong> to hit today's goal<% } else { %><strong style="color:var(--success)">Goal complete!</strong><% } %>
+              </p>
+              <div class="subnav-links">
+                <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank" class="btn btn-secondary btn-sm" style="flex:1"><%= badgeEmoji %> View badge</a>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-modal="photoModal">Photo</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-modal="pwModal">Password</button>
+              </div>
+            </section>
+
+            <section class="table-card" style="margin-bottom:0">
+              <div class="tab-bar" role="tablist" aria-label="Dataset tools">
+                <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="tabCov">Coverage</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tabLB">Top</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tabUp">Upload CSV</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tabEx">Export</button>
+              </div>
+
+              <div class="tab-panel" id="tabCov" role="tabpanel">
+                <p class="small-note mb-2"><strong><%= selectedLang %></strong> terms per category (sorted lowest first).</p>
+                <div class="table-scroll" style="max-height:360px;overflow-y:auto">
+                  <table class="data-table">
+                    <thead><tr><th>Category</th><th>Count</th><th style="width:90px">Progress</th></tr></thead>
+                    <tbody>
+                      <% coverageRows.forEach(function(row) {
+                        const pct = Math.min(Math.floor((row.count * 100) / 20), 100); %>
+                      <tr>
+                        <td style="font-weight:600"><%= row.category %></td>
+                        <td class="mono"><%= row.count || '—' %></td>
+                        <td><div class="goal-track" style="height:6px"><div class="goal-fill <%= row.count >= 20 ? 'done' : '' %>" style="width:<%= pct %>%"></div></div></td>
+                      </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="tab-panel" id="tabLB" role="tabpanel" hidden>
+                <p class="small-note mb-2">Top contributors across all languages.</p>
+                <% if (leaderboard.length) { %>
+                  <% leaderboard.forEach(function(row, idx) { %>
+                  <div class="lb-row">
+                    <span class="lb-rank"><%= idx + 1 %></span>
+                    <div style="flex:1">
+                      <div style="font-weight:700;font-size:0.9rem"><%= row.username %></div>
+                      <div class="small-note" style="font-size:0.76rem"><%= row.badge_emoji %> <%= row.badge_label %></div>
+                    </div>
+                    <strong class="mono" style="color:var(--royal)"><%= row.cnt %></strong>
+                  </div>
+                  <% }); %>
+                <% } else { %>
+                  <p class="small-note" style="text-align:center;padding:18px 0">No contributions yet.</p>
+                <% } %>
+              </div>
+
+              <div class="tab-panel" id="tabUp" role="tabpanel" hidden>
+                <p class="small-note mb-2">Required: <code class="code-inline">english_text</code>, <code class="code-inline">local_text</code>. Optional: <code class="code-inline">category</code>, <code class="code-inline">target_lang</code>.</p>
+                <form method="POST" action="/upload_csv" enctype="multipart/form-data" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                  <input type="hidden" name="target_lang" value="<%= selectedLang %>">
+                  <input type="file" name="csv_file" class="input" accept=".csv" required>
+                  <% if (user.role === 'admin') { %>
+                  <p class="small-note">Admin tip: upload a CSV with only <code class="code-inline">english_text</code> to seed approved languages as <code class="code-inline">[PENDING]</code>.</p>
+                  <% } %>
+                  <button type="submit" class="btn btn-primary" style="width:100%">Upload CSV</button>
+                </form>
+              </div>
+
+              <div class="tab-panel" id="tabEx" role="tabpanel" hidden>
+                <p class="small-note mb-2">Download dataset records in CSV format.</p>
+                <div class="form-stack">
+                  <a href="/export_csv?lang=<%= encodeURIComponent(selectedLang) %>" class="btn btn-primary" style="width:100%">Export <%= selectedLang %> (<%= langCounts[selectedLang] || 0 %>)</a>
+                  <a href="/export_csv" class="btn btn-secondary" style="width:100%">Export all languages (<%= totalCount %>)</a>
+                </div>
+                <div class="mt-2" style="padding-top:12px;border-top:1px solid #edf1f8">
+                  <p class="small-note"><strong>REST API endpoints</strong></p>
+                  <p class="small-note mt-1"><a href="/docs">Open API documentation →</a></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h2 class="mb-2" style="font-size:1rem">Quick links</h2>
+              <div class="aside-links">
+                <a href="/studio/lessons/"><span>Lesson Studio</span><span>→</span></a>
+                <a href="/data/"><span>Data Studio</span><span>→</span></a>
+                <a href="/creator/"><span>Creator Studio (Videos &amp; Courses)</span><span>→</span></a>
+                <a href="/contact"><span>Contact Admin</span><span>→</span></a>
+                <% if (user.role === 'admin') { %><a href="/admin"><span>Admin Console</span><span>→</span></a><% } %>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="table-card table-card-dark mt-3" aria-label="Long text translation">
+          <div class="table-card-head">
+            <div>
+              <h2>Article &amp; long-text translation</h2>
+              <span style="font-size:0.84rem;color:#c8d2ea">Paste any paragraph, lesson excerpt, or essay</span>
+            </div>
+            <% if (!aiActive) { %><span class="status-chip pending">Requires HF_TOKEN</span><% } %>
+          </div>
+          <div style="padding:22px">
+            <div class="article-grid">
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <label for="articleInput">English text</label>
+                  <span class="small-note mono" id="charCount">0 chars</span>
+                </div>
+                <textarea id="articleInput" class="textarea" rows="8" placeholder="Paste your article here..."></textarea>
+              </div>
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <label for="articleOutput">Translation</label>
+                  <div class="action-row">
+                    <button type="button" class="btn btn-secondary btn-sm" id="copyBtn" hidden>Copy</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="dlBtn" hidden>Download</button>
+                  </div>
+                </div>
+                <textarea id="articleOutput" class="textarea" rows="8" placeholder="Translation appears here..." readonly></textarea>
+              </div>
+            </div>
+            <div class="action-row mt-2">
+              <select id="articleLang" class="select" style="width:auto;min-width:150px">
+                <% languages.forEach(function(lang) { %><option value="<%= lang.name %>" <%= lang.name === selectedLang ? 'selected' : '' %>><%= lang.name %></option><% }); %>
+              </select>
+              <button type="button" class="btn btn-primary" id="artBtn" <%= aiActive ? '' : 'disabled' %>>Translate article</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearBtn" hidden>Clear</button>
+              <span class="small-note" id="artStatus" style="margin-left:auto" hidden></span>
+            </div>
+            <div class="progress-thin" id="artProgress" hidden><span id="artProgressBar"></span></div>
+            <div id="artResultWrap" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong>Paragraph breakdown</strong>
+                <span class="status-chip neutral" id="chunkBadge"></span>
+              </div>
+              <div id="chunkResults"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="pwModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="pwModalTitle">Change password</h2>
+        <button type="button" class="alert-close" data-close-modal="pwModal" aria-label="Close">&times;</button>
+      </div>
+      <form method="POST" action="/change_password" class="form-stack">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <div class="form-group">
+          <label for="cur-pw">Current password</label>
+          <input id="cur-pw" type="password" name="current_password" class="input" required>
+        </div>
+        <div class="form-group">
+          <label for="new-pw">New password</label>
+          <input id="new-pw" type="password" name="new_password" class="input" required minlength="12">
+        </div>
+        <div class="form-group">
+          <label for="cnf-pw">Confirm new password</label>
+          <input id="cnf-pw" type="password" name="confirm_password" class="input" required minlength="12">
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary" style="flex:1">Update password</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="pwModal">Cancel</button>
+        </div>
       </form>
     </div>
   </div>
-</nav>
 
-<div class="container-lg mt-2">
-<% flashes.forEach(function(f) { %>
-  <div class="alert alert-<%= f.category %> alert-dismissible fade show py-2 small"><%= f.message %>
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-<% }); %>
-</div>
-
-<% const goalPct = Math.min(Math.floor((todayC * 100) / Math.max(dailyGoal, 1)), 100); %>
-<div class="container-lg mt-2 mb-3">
-  <div class="d-flex align-items-center gap-3">
-    <div class="flex-grow-1">
-      <div class="d-flex justify-content-between mb-1">
-        <small class="fw-semibold text-muted">Today <span class="text-primary fw-bold"><%= todayC %></span> / <%= dailyGoal %> terms</small>
-        <small class="text-muted"><%= tDays %> days active · <%= totalCount %> total</small>
+  <div class="modal-backdrop" id="photoModal" hidden role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="photoModalTitle">Profile photo</h2>
+        <button type="button" class="alert-close" data-close-modal="photoModal" aria-label="Close">&times;</button>
       </div>
-      <div class="goal-bar-wrap">
-        <div class="goal-bar <%= todayC >= dailyGoal ? 'done' : '' %>" style="width:<%= goalPct %>%"></div>
+      <% if (userPhoto) { %>
+      <div style="text-align:center;margin-bottom:16px">
+        <img src="data:image/jpeg;base64,<%= userPhoto %>" alt="Current profile photo"
+          style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid <%= badgeColour %>">
       </div>
-    </div>
-    <% if (todayC >= dailyGoal) { %><span class="badge bg-success">Goal hit!</span><% } %>
-  </div>
-</div>
-
-<div class="container-lg mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <small class="text-muted fw-semibold me-1"><i class="bi bi-globe2 me-1"></i>Language:</small>
-    <% languages.forEach(function(lang) { %>
-      <a href="/dashboard?lang=<%= encodeURIComponent(lang.name) %>"
-         class="lang-pill <%= lang.name === selectedLang ? 'active' : 'inactive' %>">
-        <%= lang.name %> <span style="opacity:.7;font-weight:400">(<%= langCounts[lang.name] || 0 %>)</span>
-      </a>
-    <% }); %>
-  </div>
-</div>
-
-<div class="container-lg pb-4">
-  <div class="row g-4">
-    <div class="col-lg-7">
-
-      <div class="quick-entry mb-4">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h6 class="text-white mb-0 fw-bold"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Entry
-          <small class="text-muted fw-normal ms-2">add <%= selectedLang %> terms fast</small></h6>
-          <small class="text-muted"><kbd class="bg-dark text-white">Ctrl+Enter</kbd></small>
+      <% } %>
+      <form method="POST" action="/profile" enctype="multipart/form-data" class="form-stack">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <div class="form-group">
+          <label for="photo-file">Upload new photo</label>
+          <input id="photo-file" type="file" name="photo" class="input" accept="image/*" required>
+          <span class="form-help">JPG or PNG, max 2MB.</span>
         </div>
-        <form method="POST" action="/add" id="quickForm">
-          <input type="hidden" name="csrf_token" value="<%= csrf %>">
-          <input type="hidden" name="target_lang" value="<%= selectedLang %>">
-          <div class="row g-2">
-            <div class="col-md-4"><label>English Term</label>
-              <input type="text" name="english_text" id="engInput" class="form-control" placeholder="e.g. photosynthesis" autocomplete="off" required></div>
-            <div class="col-md-4"><label><%= selectedLang %> Translation</label>
-              <input type="text" name="local_text" id="localInput" class="form-control" placeholder="Translation…" autocomplete="off" required>
-              <div class="ai-hint d-none" id="aiHintBox">
-                <i class="bi bi-cpu text-info"></i>
-                <span class="text-muted me-1" style="font-size:.74rem">AI:</span>
-                <span class="ai-hint-text" id="aiHintText" onclick="useHint()"></span>
-                <span class="text-muted ms-auto" style="font-size:.7rem">click to use</span>
-              </div></div>
-            <div class="col-md-3"><label>Category</label>
-              <select name="category" id="catSelect" class="form-select">
-                <% categories.forEach(function(cat) { %><option value="<%= cat %>" <%= cat === lastCat ? 'selected' : '' %>><%= cat %></option><% }); %>
-              </select></div>
-            <div class="col-md-1 d-flex align-items-end">
-              <button type="submit" class="save-btn w-100"><i class="bi bi-plus-lg"></i></button></div>
-          </div>
-        </form>
-      </div>
-
-      <div class="card mb-4">
-        <div class="card-header bg-primary text-white"><i class="bi bi-search me-2"></i>Look Up / Translate — English → <%= selectedLang %></div>
-        <div class="card-body">
-          <form method="POST" action="/translate">
-            <input type="hidden" name="csrf_token" value="<%= csrf %>">
-            <input type="hidden" name="target_lang" value="<%= selectedLang %>">
-            <div class="input-group">
-              <input type="text" name="english_text" class="form-control" placeholder="Type English to search or translate…" value="<%= lastQuery %>" maxlength="<%= maxChars %>" required>
-              <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-right-circle me-1"></i>Translate</button>
-            </div>
-          </form>
-          <% if (result) { const r = result; %>
-          <div class="result-box <%= ['ai','fuzzy','not_found'].includes(r.status) ? r.status : '' %>">
-            <div class="mb-2">
-              <% if (r.status === 'exact') { %><span class="badge bg-success"><%= r.source %></span>
-              <% } else if (r.status === 'fuzzy') { %><span class="badge bg-primary"><%= r.source %></span>
-              <% } else if (r.status === 'ai') { %><span class="badge text-white" style="background:#6f42c1"><%= r.source %></span>
-              <% } else { %><span class="badge bg-danger"><%= r.source %></span><% } %>
-            </div>
-            <% if (r.status === 'error' || r.status === 'not_found') { %><p class="text-danger mb-2 small"><%= r.message || '' %></p>
-              <% if (r.status === 'not_found') { %>
-              <a href="#quickForm" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-circle me-1"></i>Add this translation now</a>
-              <% } %>
-            <% } else { %>
-              <% if (r.status === 'fuzzy' && r.original_query) { %><small class="text-muted d-block mb-1">You searched: "<em><%= r.original_query %></em>" → closest:</small><% } %>
-              <div class="text-muted small mb-1"><strong>English:</strong> <%= r.english %></div>
-              <div class="result-local mb-1"><%= r.local %></div>
-              <small class="text-muted"><i class="bi bi-tag me-1"></i><%= r.category || 'General' %></small>
-              <% if (!r.saved) { %>
-              <hr class="my-2"/>
-              <p class="small text-muted mb-2"><i class="bi bi-info-circle me-1"></i>AI result — save to improve future lookups.</p>
-              <form method="POST" action="/save" class="row g-2 align-items-end">
-                <input type="hidden" name="csrf_token" value="<%= csrf %>">
-                <input type="hidden" name="english_text" value="<%= r.english %>">
-                <input type="hidden" name="local_text" value="<%= r.local %>">
-                <input type="hidden" name="target_lang" value="<%= r.lang %>">
-                <div class="col-sm-5"><select name="category" class="form-select form-select-sm"><% categories.forEach(function(cat) { %><option><%= cat %></option><% }); %></select></div>
-                <div class="col-sm-4"><button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-cloud-upload me-1"></i>Save</button></div>
-              </form><% } %>
-            <% } %>
-          </div><% } %>
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary" style="flex:1">Upload photo</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="photoModal">Cancel</button>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-clock-history me-2"></i>Recent <%= selectedLang %> Entries</span>
-          <span class="badge bg-secondary"><%= langCounts[selectedLang] || 0 %> total</span>
-        </div>
-        <div class="card-body p-0">
-          <% if (recentEntries.length) { %>
-          <div class="table-responsive" style="max-height:340px;overflow-y:auto;">
-            <table class="table table-sm table-hover tbl mb-0">
-              <thead class="table-light sticky-top"><tr><th>English</th><th><%= selectedLang %></th><th>Category</th><th>By</th><th>Action</th></tr></thead>
-              <tbody><% recentEntries.forEach(function(t) { %>
-                <tr><td><%= t.english_text %></td><td class="fw-semibold text-primary"><%= t.local_text %></td>
-                <td><span class="badge bg-light text-dark border" style="font-size:.68rem"><%= t.category %></span></td>
-                <td class="text-muted" style="font-size:.78rem"><%= t.contributor || '—' %></td>
-                <td>
-                  <% if (user.role === 'admin' || user.id === t.added_by) { %>
-                  <form method="POST" action="/translations/<%= t.id %>/edit" class="d-flex gap-1">
-                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
-                    <input type="text" name="local_text" class="form-control form-control-sm" value="<%= t.local_text %>" required>
-                    <input type="hidden" name="category" value="<%= t.category %>">
-                    <button type="submit" class="btn btn-outline-primary btn-sm">Edit</button>
-                  </form>
-                  <% } else { %><span class="text-muted small">—</span><% } %>
-                </td></tr>
-              <% }); %></tbody>
-            </table>
-          </div>
-          <% } else { %>
-          <div class="text-center py-4 text-muted"><i class="bi bi-database-slash fs-2 d-block mb-2"></i>No <%= selectedLang %> entries yet — use Quick Entry above!</div>
-          <% } %>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-5">
-      <div class="card mb-4">
-        <div class="card-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;"><i class="bi bi-calendar3 me-2"></i>Today · <%= todayDate %></div>
-        <div class="card-body">
-          <div class="row text-center g-2">
-            <div class="col-4"><div class="big-num text-primary"><%= todayC %></div><small class="text-muted">Added today</small></div>
-            <div class="col-4"><div class="big-num text-success"><%= dailyGoal %></div><small class="text-muted">Daily goal</small></div>
-            <div class="col-4"><div class="big-num" style="color:var(--td)"><%= streak %></div><small class="text-muted">Day streak</small></div>
-          </div>
-          <div class="goal-bar-wrap mt-3">
-            <div class="goal-bar <%= todayC >= dailyGoal ? 'done' : '' %>" style="width:<%= goalPct %>%"></div>
-          </div>
-          <div class="text-center mt-2"><small class="text-muted">
-            <% const rem = dailyGoal - todayC; %>
-            <% if (rem > 0) { %><span class="text-primary fw-semibold"><%= rem %> more</span> to hit today's goal
-            <% } else { %><span class="text-success fw-semibold">🎉 Goal complete!</span><% } %>
-          </small></div>
-          <div class="text-center mt-3">
-            <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank"
-               class="btn btn-sm w-100 fw-semibold"
-               style="background:<%= badgeColour %>22;border:1px solid <%= badgeColour %>;color:<%= badgeColour %>">
-              <%= badgeEmoji %> View My Badge Card
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header p-0 border-0 bg-transparent">
-          <ul class="nav nav-tabs px-3 pt-2">
-            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabCov"><i class="bi bi-grid-3x3-gap me-1"></i>Coverage</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLB"><i class="bi bi-trophy me-1"></i>Top</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabUp"><i class="bi bi-upload me-1"></i>Upload</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabEx"><i class="bi bi-download me-1"></i>Export</button></li>
-          </ul>
-        </div>
-        <div class="card-body tab-content pt-3">
-
-          <div class="tab-pane fade show active" id="tabCov">
-            <p class="text-muted small mb-2"><strong><%= selectedLang %></strong> terms per category — sorted empty-first.</p>
-            <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
-              <table class="table table-sm mb-0 cov-table">
-                <thead class="table-light sticky-top"><tr><th style="min-width:130px">Category</th><th class="text-center">Terms</th><th>Bar</th></tr></thead>
-                <tbody><% coverageRows.forEach(function(row) {
-                  const pct = Math.min(Math.floor((row.count * 100) / 20), 100); %>
-                  <tr><td class="small fw-semibold"><%= row.category %></td>
-                  <td class="text-center"><% if (row.count > 0) { %><span class="badge <%= row.count >= 20 ? 'bg-success' : 'bg-warning text-dark' %>"><%= row.count %></span><% } else { %><span class="text-muted small">—</span><% } %></td>
-                  <td><div class="goal-bar-wrap" style="height:6px;"><div class="goal-bar <%= row.count >= 20 ? 'done' : '' %>" style="width:<%= pct %>%"></div></div></td></tr>
-                <% }); %></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="tab-pane fade" id="tabLB">
-            <p class="text-muted small mb-2">Top contributors across all languages.</p>
-            <% if (leaderboard.length) { %>
-            <div><% leaderboard.forEach(function(row, idx) { %>
-              <div class="lb-row">
-                <div class="lb-rank text-muted"><%= idx + 1 %></div>
-                <div class="flex-grow-1">
-                  <div class="fw-semibold small"><%= row.username %></div>
-                  <div style="font-size:.72rem;color:<%= row.badge_colour %>"><%= row.badge_emoji %> <%= row.badge_label %></div>
-                </div>
-                <div class="fw-bold small" style="color:<%= row.badge_colour %>"><%= row.cnt %></div>
-              </div>
-            <% }); %></div>
-            <% } else { %><div class="text-center py-3 text-muted">No contributions yet.</div><% } %>
-          </div>
-
-          <div class="tab-pane fade" id="tabUp">
-            <p class="text-muted small mb-3">Required: <code>english_text</code>, <code>local_text</code>.<br>Optional: <code>category</code>, <code>target_lang</code> (defaults to <strong><%= selectedLang %></strong>).</p>
-            <form method="POST" action="/upload_csv" enctype="multipart/form-data">
-              <input type="hidden" name="csrf_token" value="<%= csrf %>">
-              <input type="hidden" name="target_lang" value="<%= selectedLang %>">
-              <div class="mb-3"><input type="file" name="csv_file" class="form-control" accept=".csv" required></div>
-              <% if (user.role === 'admin') { %><div class="small text-muted mb-2">Admin tip: upload CSV with only <code>english_text</code> to seed all approved languages as <code>[PENDING]</code>, then fill translations gradually.</div><% } %>
-              <button type="submit" class="btn btn-warning text-dark fw-semibold w-100"><i class="bi bi-upload me-2"></i>Upload CSV</button>
-            </form>
-          </div>
-
-          <div class="tab-pane fade" id="tabEx">
-            <p class="text-muted small mb-3">Download your dataset as CSV.</p>
-            <div class="d-grid gap-2">
-              <a href="/export_csv?lang=<%= encodeURIComponent(selectedLang) %>" class="export-btn text-center"><i class="bi bi-download me-2"></i>Export <%= selectedLang %> (<%= langCounts[selectedLang] || 0 %> terms)</a>
-              <a href="/export_csv" class="btn btn-outline-success fw-semibold"><i class="bi bi-download me-1"></i>Export ALL (<%= totalCount %> terms)</a>
-            </div>
-            <hr class="my-3"/>
-            <p class="text-muted small mb-1"><strong>REST API:</strong></p>
-            <code style="font-size:.76rem">/api/translate?text=hello&lang=<%= encodeURIComponent(selectedLang) %></code><br>
-            <code style="font-size:.76rem">/api/languages</code> &nbsp;<code style="font-size:.76rem">/api/stats</code>
-          </div>
-
-        </div>
-      </div>
+      </form>
     </div>
   </div>
-</div>
 
-<div class="container-lg pb-4">
-  <div class="article-section">
-    <div class="article-header">
-      <i class="bi bi-file-text"></i>Article / Long Text Translation
-      <span style="font-weight:400;font-size:.78rem;opacity:.85;margin-left:.4rem">— paste any paragraph, article or essay</span>
-      <% if (!aiActive) { %><span class="badge bg-warning text-dark ms-auto" style="font-size:.7rem"><i class="bi bi-exclamation-triangle me-1"></i>Needs HF_TOKEN</span><% } %>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/videos/">Videos</a>
+        <a href="/courses/">Courses</a>
+        <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank">My Badge</a>
+        <a href="/docs">API Docs</a>
+      </nav>
     </div>
-    <div class="p-3 p-md-4">
-      <div class="row g-3 mb-3">
-        <div class="col-lg-6">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <label class="fw-semibold small text-muted"><i class="bi bi-pencil-square me-1"></i>English Text</label>
-            <span class="text-muted small" id="charCount">0 chars</span>
-          </div>
-          <textarea id="articleInput" class="article-pane" rows="10" placeholder="Paste your article here…"></textarea>
-        </div>
-        <div class="col-lg-6">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <label class="fw-semibold small text-muted"><i class="bi bi-translate me-1"></i>Translation</label>
-            <div class="d-flex gap-2">
-              <button class="btn btn-outline-secondary btn-sm d-none" id="copyBtn" onclick="copyTranslation()"><i class="bi bi-clipboard me-1"></i>Copy</button>
-              <button class="btn btn-outline-success btn-sm d-none" id="dlBtn" onclick="downloadTranslation()"><i class="bi bi-download me-1"></i>Save</button>
-            </div>
-          </div>
-          <textarea id="articleOutput" class="article-pane" rows="10" placeholder="Translation appears here…" readonly></textarea>
-        </div>
-      </div>
-      <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
-        <div class="d-flex align-items-center gap-2">
-          <label class="fw-semibold small text-muted mb-0">Language:</label>
-          <select id="articleLang" class="form-select form-select-sm" style="width:auto">
-            <% languages.forEach(function(lang) { %><option value="<%= lang.name %>" <%= lang.name === selectedLang ? 'selected' : '' %>><%= lang.name %></option><% }); %>
-          </select>
-        </div>
-        <button class="art-btn" id="artBtn" onclick="translateArticle()" <%= aiActive ? '' : 'disabled' %>><i class="bi bi-arrow-right-circle me-2"></i>Translate Article</button>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="clearBtn" onclick="clearArticle()"><i class="bi bi-x-circle me-1"></i>Clear</button>
-        <span class="text-muted small ms-auto d-none" id="artStatus"></span>
-      </div>
-      <div class="progress-art d-none" id="artProgress"><div class="progress-art-bar" id="artProgressBar"></div></div>
-      <div style="display:none" id="artResultWrap">
-        <hr class="my-3"/>
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="fw-semibold small text-muted"><i class="bi bi-list-ul me-1"></i>Paragraph breakdown</span>
-          <span class="badge bg-secondary small" id="chunkBadge"></span>
-        </div>
-        <div id="chunkResults"></div>
-      </div>
-    </div>
-  </div>
-</div>
+  </footer>
 
-<div class="modal fade" id="pwModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-bold"><i class="bi bi-lock me-2"></i>Change Password</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <form method="POST" action="/change_password" id="pwForm">
-          <input type="hidden" name="csrf_token" value="<%= csrf %>">
-          <div class="mb-3"><label class="form-label fw-semibold small">Current Password</label><input type="password" name="current_password" class="form-control" required></div>
-          <div class="mb-3"><label class="form-label fw-semibold small">New Password</label><input type="password" name="new_password" class="form-control" required minlength="12"></div>
-          <div class="mb-3"><label class="form-label fw-semibold small">Confirm New Password</label><input type="password" name="confirm_password" class="form-control" required minlength="12"></div>
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary fw-semibold flex-grow-1">Update Password</button>
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+  <script>
+  (function () {
+    "use strict";
 
-<div class="modal fade" id="photoModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-bold"><i class="bi bi-person-circle me-2"></i>Edit Profile Photo</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <% if (userPhoto) { %>
-        <div class="text-center mb-3">
-          <img src="data:image/jpeg;base64,<%= userPhoto %>" alt="Current photo"
-               style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid <%= badgeColour %>">
-          <div class="text-muted small mt-1">Current photo</div>
-        </div>
-        <% } %>
-        <form method="POST" action="/profile" enctype="multipart/form-data">
-          <input type="hidden" name="csrf_token" value="<%= csrf %>">
-          <div class="mb-3">
-            <label class="form-label fw-semibold small">Upload New Photo</label>
-            <input type="file" name="photo" class="form-control" accept="image/*" required>
-            <div class="form-text">JPG/PNG · Max 2MB</div>
-          </div>
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary fw-semibold flex-grow-1"><i class="bi bi-upload me-2"></i>Upload Photo</button>
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+    // Sync device learning progress into hero summary and pathway cards
+    const totalLessons = <%- JSON.stringify(totalLessons) %>;
+    try {
+      const saved = JSON.parse(localStorage.getItem("techdialect-stem-progress-v1") || "{}");
+      const doneSlugs = new Set();
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        Object.keys(saved).forEach(function (key) {
+          if (saved[key] === true) doneSlugs.add(key.split("|")[0]);
+        });
+      }
+      const statEl = document.getElementById("dash-lessons-done");
+      const barEl = document.getElementById("dash-lessons-bar");
+      if (statEl) statEl.textContent = doneSlugs.size + " / " + totalLessons;
+      if (barEl && totalLessons > 0) {
+        barEl.style.width = Math.min(100, Math.round((doneSlugs.size / totalLessons) * 100)) + "%";
+      }
+      document.querySelectorAll("[data-dash-pathway]").forEach(function (card) {
+        const slugs = (card.dataset.slugs || "").split(",").filter(Boolean);
+        const done = slugs.filter(function (s) { return doneSlugs.has(s); }).length;
+        const cnt = card.querySelector("[data-pathway-count]");
+        const bar = card.querySelector("[data-pathway-bar]");
+        if (cnt) cnt.textContent = done + " / " + slugs.length;
+        if (bar && slugs.length > 0) {
+          const pct = Math.round((done / slugs.length) * 100);
+          bar.style.width = pct + "%";
+          bar.classList.toggle("done", done === slugs.length);
+        }
+      });
+    } catch (_) {}
 
-<footer class="text-center text-muted small py-3 border-top bg-white">
-  Techdialect Engine v7.0 &nbsp;·&nbsp; Logged in as <strong><%= user.username %></strong>
-  &nbsp;·&nbsp; <a href="/badge/<%= encodeURIComponent(user.username) %>" target="_blank" class="text-decoration-none" style="color:<%= badgeColour %>"><%= badgeEmoji %> My Badge</a>
-  &nbsp;·&nbsp; <a href="/badge/<%= encodeURIComponent(user.username) %>/download" class="text-decoration-none text-success fw-semibold"><i class="bi bi-download"></i> Download Badge</a>
-  &nbsp;·&nbsp; <a href="#" data-bs-toggle="modal" data-bs-target="#photoModal" class="text-decoration-none text-primary"><i class="bi bi-person-circle"></i> Profile Photo</a>
-  &nbsp;·&nbsp; <a href="#" data-bs-toggle="modal" data-bs-target="#pwModal" class="text-decoration-none text-secondary"><i class="bi bi-lock"></i> Change Password</a>
-  &nbsp;·&nbsp; <a href="/docs" class="text-primary text-decoration-none fw-semibold"><i class="bi bi-code-slash"></i> API Docs</a>
-  &nbsp;·&nbsp; <a href="/export_csv" class="text-success text-decoration-none fw-semibold"><i class="bi bi-download"></i> Export All</a>
-  <div class="mt-2 d-flex align-items-center justify-content-center gap-2">
-    <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;border:1px solid #dee2e6;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></span>
-    <span>A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none" style="color:#e85d04">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
-  </div>
-</footer>
+    // Workspace mode switcher (Learning Hub vs Contribute & Translate)
+    function setWorkspace(name, focusEntry) {
+      const target = name === "contribute" ? "contribute" : "learn";
+      document.querySelectorAll("[data-ws-tab]").forEach(function (tab) {
+        tab.setAttribute("aria-selected", tab.dataset.wsTab === target ? "true" : "false");
+      });
+      const learnPanel = document.getElementById("wsPanelLearn");
+      const contribPanel = document.getElementById("wsPanelContribute");
+      if (learnPanel) learnPanel.hidden = target !== "learn";
+      if (contribPanel) contribPanel.hidden = target !== "contribute";
+      if (focusEntry && target === "contribute") {
+        const eng = document.getElementById("engInput");
+        if (eng) {
+          eng.scrollIntoView({ behavior: "smooth", block: "center" });
+          eng.focus();
+        }
+      }
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-window.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('engInput');if(e)e.focus();});
-document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){var f=document.getElementById('quickForm');if(f)f.submit();}});
-var hintTimer=null,engInput=document.getElementById('engInput'),localInput=document.getElementById('localInput'),hintBox=document.getElementById('aiHintBox'),hintText=document.getElementById('aiHintText'),selLang=<%- JSON.stringify(selectedLang) %>,aiActive=<%- JSON.stringify(Boolean(aiActive)) %>;
-function useHint(){if(hintText&&localInput){localInput.value=hintText.textContent;localInput.focus();}}
-if(engInput&&aiActive){engInput.addEventListener('input',function(){clearTimeout(hintTimer);var v=engInput.value.trim();if(v.length<3){if(hintBox)hintBox.classList.add('d-none');return;}hintTimer=setTimeout(function(){if(localInput&&localInput.value.trim())return;fetch('/api/translate?text='+encodeURIComponent(v)+'&lang='+encodeURIComponent(selLang)).then(function(r){return r.json();}).then(function(d){if(d.local&&d.status!=='not_found'&&d.status!=='error'){hintText.textContent=d.local;hintBox.classList.remove('d-none');}else{hintBox.classList.add('d-none');}}).catch(function(){hintBox.classList.add('d-none');});},900);});}
-var artLang=document.getElementById('articleLang'),artInput=document.getElementById('articleInput'),artOutput=document.getElementById('articleOutput'),artStatus=document.getElementById('artStatus'),artProg=document.getElementById('artProgress'),artProgBar=document.getElementById('artProgressBar'),artBtn=document.getElementById('artBtn'),artWrap=document.getElementById('artResultWrap'),chunkRes=document.getElementById('chunkResults'),chunkBadge=document.getElementById('chunkBadge'),copyBtn=document.getElementById('copyBtn'),dlBtn=document.getElementById('dlBtn'),clearBtn=document.getElementById('clearBtn'),charCount=document.getElementById('charCount');
-if(artInput){artInput.addEventListener('input',function(){if(charCount)charCount.textContent=artInput.value.length.toLocaleString()+' chars';});}
-function setStatus(m,c){if(!artStatus)return;artStatus.textContent=m;artStatus.className='text-'+(c||'muted')+' small ms-auto';artStatus.classList.remove('d-none');}
-function setProg(p){if(!artProg)return;artProg.classList.remove('d-none');artProgBar.style.width=Math.min(p,100)+'%';}
-function translateArticle(){var text=artInput?artInput.value.trim():'',lang=artLang?artLang.value:selLang;if(!text){setStatus('Paste some text first.','danger');return;}
-if(artBtn){artBtn.disabled=true;artBtn.innerHTML='<i class="bi bi-hourglass-split me-2"></i>Translating…';}
-if(artOutput)artOutput.value='';if(chunkRes)chunkRes.innerHTML='';if(artWrap)artWrap.style.display='none';if(copyBtn)copyBtn.classList.add('d-none');if(dlBtn)dlBtn.classList.add('d-none');if(clearBtn)clearBtn.classList.remove('d-none');setProg(8);setStatus('Sending to AI…','primary');
-fetch('/translate_article',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':(document.querySelector('meta[name="csrf-token"]')||{}).content||''},body:JSON.stringify({text:text,lang:lang})}).then(function(r){return r.json();}).then(function(d){
-if(d.status==='error'||d.status==='no_ai'){setProg(0);artProg.classList.add('d-none');setStatus(d.message||'Failed.','danger');if(artBtn){artBtn.disabled=false;artBtn.innerHTML='<i class="bi bi-arrow-right-circle me-2"></i>Translate Article';}return;}
-if(artOutput)artOutput.value=d.full_translation||'';setProg(100);setStatus('Done — '+d.total_chunks+' chunk'+(d.total_chunks!==1?'s':'')+' translated.','success');if(copyBtn)copyBtn.classList.remove('d-none');if(dlBtn)dlBtn.classList.remove('d-none');
-if(chunkRes&&d.chunks&&d.chunks.length){if(chunkBadge)chunkBadge.textContent=d.chunks.length+' paragraphs';var html='';d.chunks.forEach(function(c){var b=c.source==='db'?'<span class="badge-db">DB</span>':'<span class="badge-ai">AI</span>';html+='<div class="chunk-row"><div class="row g-2"><div class="col-md-6 chunk-en">'+esc(c.english)+'</div><div class="col-md-6 chunk-tiv">'+b+' '+esc(c.local||'—')+'</div></div></div>';});chunkRes.innerHTML=html;artWrap.style.display='block';}
-if(artBtn){artBtn.disabled=false;artBtn.innerHTML='<i class="bi bi-arrow-right-circle me-2"></i>Translate Article';}}).catch(function(e){setStatus('Error: '+e,'danger');if(artBtn)artBtn.disabled=false;});}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function copyTranslation(){if(!artOutput)return;navigator.clipboard.writeText(artOutput.value).then(function(){var o=copyBtn.innerHTML;copyBtn.innerHTML='<i class="bi bi-check me-1"></i>Copied!';setTimeout(function(){copyBtn.innerHTML=o;},1800);});}
-function downloadTranslation(){var t=artOutput?artOutput.value:'',lang=artLang?artLang.value:'translation';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='techdialect_'+lang.toLowerCase().replace(/\s+/g,'_')+'_translation.txt';a.click();}
-function clearArticle(){if(artInput)artInput.value='';if(artOutput)artOutput.value='';if(chunkRes)chunkRes.innerHTML='';if(artWrap)artWrap.style.display='none';if(artProg){artProg.classList.add('d-none');artProgBar.style.width='0%';}if(artStatus)artStatus.classList.add('d-none');if(copyBtn)copyBtn.classList.add('d-none');if(dlBtn)dlBtn.classList.add('d-none');if(clearBtn)clearBtn.classList.add('d-none');if(charCount)charCount.textContent='0 chars';if(artInput)artInput.focus();}
-</script></body></html>
+    document.querySelectorAll("[data-ws-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () { setWorkspace(tab.dataset.wsTab, false); });
+    });
+    document.querySelectorAll("[data-switch-ws]").forEach(function (btn) {
+      btn.addEventListener("click", function () { setWorkspace(btn.dataset.switchWs, true); });
+    });
+
+    // Alert dismiss, tool tabs, and modals
+    document.querySelectorAll("[data-dismiss-alert]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const box = btn.closest(".alert");
+        if (box) box.remove();
+      });
+    });
+    document.querySelectorAll("[data-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const target = tab.dataset.tab;
+        tab.closest(".tab-bar").querySelectorAll("[data-tab]").forEach(function (b) {
+          b.setAttribute("aria-selected", b === tab ? "true" : "false");
+        });
+        tab.closest(".table-card").querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+          p.hidden = p.id !== target;
+        });
+      });
+    });
+    document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const m = document.getElementById(btn.dataset.openModal);
+        if (m) m.hidden = false;
+      });
+    });
+    document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const m = document.getElementById(btn.dataset.closeModal);
+        if (m) m.hidden = true;
+      });
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(function (bg) {
+      bg.addEventListener("click", function (e) { if (e.target === bg) bg.hidden = true; });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop").forEach(function (m) { m.hidden = true; });
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        const contribPanel = document.getElementById("wsPanelContribute");
+        const f = document.getElementById("quickForm");
+        if (f && contribPanel && !contribPanel.hidden) f.submit();
+      }
+    });
+
+    // Quick Entry helpers from lookup suggestions
+    const engInput = document.getElementById("engInput");
+    const localInput = document.getElementById("localInput");
+    document.querySelectorAll("[data-fill-english]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!engInput) return;
+        engInput.value = btn.dataset.fillEnglish || "";
+        if (localInput) localInput.focus();
+      });
+    });
+    document.querySelectorAll("[data-fill-pair-en]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (engInput) engInput.value = btn.dataset.fillPairEn || "";
+        if (localInput) {
+          localInput.value = btn.dataset.fillPairLoc || "";
+          localInput.focus();
+        }
+      });
+    });
+
+    // Live match hint while typing in Quick Entry (always uses upgraded DB/stem/fuzzy engine)
+    let hintTimer = null;
+    const hintBox = document.getElementById("aiHintBox");
+    const hintSource = document.getElementById("aiHintSource");
+    const hintText = document.getElementById("aiHintText");
+    const selLang = <%- JSON.stringify(selectedLang) %>;
+    function applyHint() {
+      if (hintText && localInput) {
+        localInput.value = hintText.textContent || "";
+        localInput.focus();
+      }
+    }
+    if (hintText) {
+      hintText.addEventListener("click", applyHint);
+      hintText.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyHint(); }
+      });
+    }
+    if (engInput) {
+      engInput.addEventListener("input", function () {
+        clearTimeout(hintTimer);
+        const v = engInput.value.trim();
+        if (v.length < 3) {
+          if (hintBox) hintBox.hidden = true;
+          return;
+        }
+        hintTimer = setTimeout(function () {
+          if (localInput && localInput.value.trim()) return;
+          fetch("/api/translate?text=" + encodeURIComponent(v) + "&lang=" + encodeURIComponent(selLang))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d.local && d.status !== "not_found" && d.status !== "error") {
+                if (hintSource) {
+                  hintSource.textContent = d.status === "exact" ? "Existing verified match:" : (d.status === "ai" ? "AI draft:" : "Close match:");
+                }
+                if (hintText) hintText.textContent = d.local;
+                if (hintBox) hintBox.hidden = false;
+              } else if (hintBox) {
+                hintBox.hidden = true;
+              }
+            })
+            .catch(function () { if (hintBox) hintBox.hidden = true; });
+        }, 650);
+      });
+    }
+
+    // Long-text translation (safe DOM rendering)
+    const artLang = document.getElementById("articleLang");
+    const artInput = document.getElementById("articleInput");
+    const artOutput = document.getElementById("articleOutput");
+    const artStatus = document.getElementById("artStatus");
+    const artProg = document.getElementById("artProgress");
+    const artProgBar = document.getElementById("artProgressBar");
+    const artBtn = document.getElementById("artBtn");
+    const artWrap = document.getElementById("artResultWrap");
+    const chunkRes = document.getElementById("chunkResults");
+    const chunkBadge = document.getElementById("chunkBadge");
+    const copyBtn = document.getElementById("copyBtn");
+    const dlBtn = document.getElementById("dlBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const charCount = document.getElementById("charCount");
+
+    if (artInput) {
+      artInput.addEventListener("input", function () {
+        if (charCount) charCount.textContent = artInput.value.length.toLocaleString() + " chars";
+      });
+    }
+    function setStatus(m, color) {
+      if (!artStatus) return;
+      artStatus.textContent = m;
+      artStatus.style.color = color || "";
+      artStatus.hidden = false;
+    }
+    function setProg(p) {
+      if (!artProg || !artProgBar) return;
+      artProg.hidden = false;
+      artProgBar.style.width = Math.min(p, 100) + "%";
+    }
+    if (artBtn) {
+      artBtn.addEventListener("click", function () {
+        const text = artInput ? artInput.value.trim() : "";
+        const lang = artLang ? artLang.value : selLang;
+        if (!text) { setStatus("Paste some text first.", "var(--danger)"); return; }
+        artBtn.disabled = true;
+        artBtn.textContent = "Translating...";
+        if (artOutput) artOutput.value = "";
+        if (chunkRes) chunkRes.replaceChildren();
+        if (artWrap) artWrap.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
+        if (clearBtn) clearBtn.hidden = false;
+        setProg(15);
+        setStatus("Sending to translation engine...", "var(--royal)");
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        fetch("/translate_article", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfMeta ? csrfMeta.content : "",
+          },
+          body: JSON.stringify({ text: text, lang: lang }),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.status === "error" || d.status === "no_ai") {
+              setProg(0);
+              if (artProg) artProg.hidden = true;
+              setStatus(d.message || "Failed.", "var(--danger)");
+              artBtn.disabled = false;
+              artBtn.textContent = "Translate article";
+              return;
+            }
+            if (artOutput) artOutput.value = d.full_translation || "";
+            setProg(100);
+            setStatus("Done — " + d.total_chunks + " chunk" + (d.total_chunks !== 1 ? "s" : "") + " translated.", "var(--success)");
+            if (copyBtn) copyBtn.hidden = false;
+            if (dlBtn) dlBtn.hidden = false;
+            if (chunkRes && Array.isArray(d.chunks) && d.chunks.length) {
+              if (chunkBadge) chunkBadge.textContent = d.chunks.length + " paragraphs";
+              const frag = document.createDocumentFragment();
+              d.chunks.forEach(function (c) {
+                const row = document.createElement("div");
+                row.className = "chunk-row";
+                const left = document.createElement("div");
+                left.className = "muted";
+                left.textContent = c.english || "";
+                const right = document.createElement("div");
+                right.style.fontWeight = "600";
+                const chip = document.createElement("span");
+                chip.className = "status-chip " + (c.source === "db" ? "ok" : "pending");
+                chip.textContent = c.source === "db" ? "DB" : "AI";
+                right.appendChild(chip);
+                right.appendChild(document.createTextNode(" " + (c.local || "—")));
+                row.appendChild(left);
+                row.appendChild(right);
+                frag.appendChild(row);
+              });
+              chunkRes.replaceChildren(frag);
+              if (artWrap) artWrap.hidden = false;
+            }
+            artBtn.disabled = false;
+            artBtn.textContent = "Translate article";
+          })
+          .catch(function (e) {
+            setStatus("Error: " + e, "var(--danger)");
+            artBtn.disabled = false;
+            artBtn.textContent = "Translate article";
+          });
+      });
+    }
+    if (copyBtn && artOutput) {
+      copyBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(artOutput.value).then(function () {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "Copied ✓";
+          setTimeout(function () { copyBtn.textContent = orig; }, 1600);
+        });
+      });
+    }
+    if (dlBtn && artOutput) {
+      dlBtn.addEventListener("click", function () {
+        const lang = artLang ? artLang.value : "translation";
+        const url = URL.createObjectURL(new Blob([artOutput.value], { type: "text/plain;charset=utf-8" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "techdialect_" + lang.toLowerCase().replace(/\s+/g, "_") + "_translation.txt";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (artInput) artInput.value = "";
+        if (artOutput) artOutput.value = "";
+        if (chunkRes) chunkRes.replaceChildren();
+        if (artWrap) artWrap.hidden = true;
+        if (artProg) artProg.hidden = true;
+        if (artProgBar) artProgBar.style.width = "0%";
+        if (artStatus) artStatus.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
+        clearBtn.hidden = true;
+        if (charCount) charCount.textContent = "0 chars";
+        if (artInput) artInput.focus();
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

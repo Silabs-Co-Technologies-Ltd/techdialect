@@ -1,46 +1,95 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Techdialect API Documentation</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>body{background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;padding:2rem 0;}
-.card{border:none;border-radius:1rem;box-shadow:0 4px 12px rgba(0,0,0,.05);margin-bottom:2rem;}
-code{background:#f1f5f9;color:#e85d04;padding:.2rem .4rem;border-radius:.3rem;}
-pre{background:#1e293b;color:#f8fafc;padding:1rem;border-radius:.5rem;overflow-x:auto;}
-.method{font-weight:800;margin-right:.5rem;color:#0d6efd;}
-.silabs-mark{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;border:1.5px solid #cbd5e1;display:inline-flex;}
-.silabs-mark img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block;}
-.silabs-footer-mark{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;display:inline-flex;vertical-align:middle;margin-right:.35rem;border:1px solid #cbd5e1;}
-.silabs-footer-mark img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block;}</style></head><body>
-<div class="container" style="max-width:800px;">
-  <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="/" class="btn btn-outline-secondary btn-sm">← Back</a>
-    <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="silabs-mark" aria-label="Silab & Co Technologies Ltd (silabs.com.ng)"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></a>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Techdialect API <span class="badge bg-primary small" style="font-size:.6rem">v1.0</span></h1>
-      <div class="small text-muted">A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">silabs.com.ng</a></div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>API Documentation | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="TechDialect home">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span class="brand-wordmark">tech<span>dialect</span>.</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/learn/adults">Everyday Tech</a>
+        <a href="/videos/">Videos</a>
+        <a href="/docs" aria-current="page">API Docs</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-dark btn-sm" href="/login">Sign in</a>
+      </div>
     </div>
-  </div>
-  <p class="text-muted">Integrate Nigerian language translations into your own apps and services.</p>
+  </header>
 
-  <div class="card"><div class="card-body">
-    <h5 class="fw-bold"><span class="method">GET</span> /api/translate</h5>
-    <p class="small text-muted">Translate text using the 3-tier engine.</p>
-    <p class="mb-1 small fw-bold">Parameters:</p>
-    <ul class="small"><li><code>text</code>: The English text to translate.</li><li><code>lang</code>: Target language (e.g. Tiv, Yoruba).</li></ul>
-    <pre>{ "status": "exact", "english": "Hello", "local": "M sugh u", "lang": "Tiv" }</pre>
-  </div></div>
+  <main>
+    <section class="hero-band">
+      <div class="container-narrow">
+        <p class="hero-eyebrow">Developer Reference · silabs.com.ng</p>
+        <h1>TechDialect REST <em>API</em></h1>
+        <p class="hero-lead">Integrate verified Nigerian-language translations and live language statistics into your applications and services.</p>
+      </div>
+    </section>
 
-  <div class="card"><div class="card-body">
-    <h5 class="fw-bold"><span class="method">GET</span> /api/languages</h5>
-    <p class="small text-muted">List all approved languages and their dataset counts.</p>
-    <pre>{ "languages": [ { "name": "Tiv", "count": 450 } ] }</pre>
-  </div></div>
+    <div class="container-narrow" style="padding-top:32px;padding-bottom:48px">
+      <div class="dash-stack">
+        <article class="panel-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="status-chip info mono">GET</span>
+            <h2 class="mono" style="font-size:1.08rem;margin:0">/api/translate</h2>
+          </div>
+          <p class="muted mb-2">Translate an English phrase using the three-tier lookup engine (exact match, fuzzy match, and AI fallback when configured).</p>
+          <p class="small-note" style="font-weight:700;color:var(--ink-secondary);margin-bottom:6px">Query parameters</p>
+          <ul style="margin:0 0 12px;padding-left:1.3rem;color:var(--ink-secondary);font-size:0.93rem">
+            <li><code class="code-inline">text</code> — The English text to translate.</li>
+            <li><code class="code-inline">lang</code> — Target language name (e.g. Tiv, Yoruba, Hausa, Igbo).</li>
+          </ul>
+          <pre class="code-block">{ "status": "exact", "english": "Hello", "local": "M sugh u", "lang": "Tiv" }</pre>
+        </article>
 
-  <div class="card"><div class="card-body">
-    <h5 class="fw-bold"><span class="method">GET</span> /api/stats</h5>
-    <p class="small text-muted">Get global platform statistics.</p>
-    <pre>{ "total_terms": 1250, "streak_days": 14 }</pre>
-  </div></div>
+        <article class="panel-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="status-chip info mono">GET</span>
+            <h2 class="mono" style="font-size:1.08rem;margin:0">/api/languages</h2>
+          </div>
+          <p class="muted mb-2">List all approved languages along with their current dataset counts.</p>
+          <pre class="code-block">{ "languages": [ { "name": "Tiv", "count": 450 } ] }</pre>
+        </article>
 
-  <div class="text-center text-muted small mt-5"><span class="silabs-footer-mark"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd · technologia omnibus</div>
-</div></body></html>
+        <article class="panel-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span class="status-chip info mono">GET</span>
+            <h2 class="mono" style="font-size:1.08rem;margin:0">/api/stats</h2>
+          </div>
+          <p class="muted mb-2">Retrieve global platform dataset statistics and daily activity streak.</p>
+          <pre class="code-block">{ "total_terms": 1250, "streak_days": 14 }</pre>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="/learn/">Lessons</a>
+        <a href="/videos/">Videos</a>
+        <a href="/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

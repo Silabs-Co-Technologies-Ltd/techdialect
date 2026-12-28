@@ -1,61 +1,183 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data Studio | TechDialect</title>
-<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f7ff;color:#1a1a2e;margin:0}
-main{max-width:840px;margin:24px auto;padding:16px}article{background:white;border:1px solid #dbe2f0;border-radius:14px;padding:22px;margin:12px 0;box-shadow:0 2px 10px rgba(26,26,46,.04)}
-input,textarea,select,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #c6d0e6;width:100%;box-sizing:border-box}
-label{display:block;margin:15px 0 5px;font-weight:600;color:#1a1a2e}button{background:linear-gradient(135deg,#e85d04,#f48c06);color:white;border:0;font-weight:700;cursor:pointer;margin-top:12px}
-button:focus-visible,a:focus-visible{outline:3px solid #f48c06;outline-offset:3px}
-a{color:#1e2fa3;font-weight:600;text-decoration:none}a:hover{color:#e85d04;text-decoration:underline}
-small{color:#525d75}.pill{font-size:.8rem;background:#eef1fc;color:#1e2fa3;font-weight:700;border-radius:6px;padding:4px 8px}
-.actions{display:flex;gap:10px}.actions form{flex:1}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2f0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#525d75;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c6d0e6}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{color:#1a1a2e;font-weight:700;text-decoration:none}
-</style></head><body><main>
-<a href="/learn/">← STEM lessons</a> · <a href="/dashboard">Dashboard</a><h1>Language Data Studio</h1>
-<p>Contribute Nigerian-language translations. All submissions enter a review queue and are not automatically published as verified data.</p>
-<% flashes.forEach(function(f) { %><article role="status"><%= f.message %></article><% }); %>
-<% if (isAdmin) { %>
-<h2>Pending review (<%= rows.length %>)</h2>
-<% if (rows.length) { %>
-<% rows.forEach(function(item) { %>
-<article><span class="pill"><%= item.language %><% if (item.dialect) { %> · <%= item.dialect %><% } %></span>
-<h3><%= item.english_text %> → <%= item.local_text %></h3>
-<p><%= item.context %></p><small>Source: <%= item.source_note %> · Contributor #<%= item.contributor_id %></small>
-<div class="actions">
-<form method="post" action="/data/review/<%= item.id %>">
-<input type="hidden" name="csrf_token" value="<%= csrf %>"><input type="hidden" name="decision" value="approved">
-<button type="submit">Approve</button></form>
-<form method="post" action="/data/review/<%= item.id %>">
-<input type="hidden" name="csrf_token" value="<%= csrf %>"><input type="hidden" name="decision" value="rejected">
-<button type="submit">Reject</button></form></div></article>
-<% }); %>
-<% } else { %><article>No pending submissions.</article><% } %>
-<h2>Approved, awaiting publication</h2>
-<% if (approved.length) { %>
-<% approved.forEach(function(item) { %>
-<article><span class="pill"><%= item.language %></span>
-<p><strong><%= item.english_text %></strong> → <%= item.local_text %></p>
-<form method="post" action="/data/publish/<%= item.id %>">
-<input type="hidden" name="csrf_token" value="<%= csrf %>">
-<button type="submit">Publish reviewed term</button></form></article>
-<% }); %>
-<% } else { %><article>No approved terms awaiting publication.</article><% } %>
-<% } else { %>
-<article><h2>Submit a translation</h2>
-<form method="post" action="/data/submit">
-<input type="hidden" name="csrf_token" value="<%= csrf %>">
-<label for="english">English STEM term</label><input id="english" name="english_text" maxlength="250" required>
-<label for="local">Translation in your language</label><input id="local" name="local_text" maxlength="500" required>
-<label for="language">Language</label><select id="language" name="language" required>
-<% languages.forEach(function(lang) { %><option value="<%= lang %>"><%= lang %></option><% }); %></select>
-<label for="dialect">Dialect / regional variety (optional)</label><input id="dialect" name="dialect" maxlength="100">
-<label for="context">How is this term used?</label><textarea id="context" name="context" maxlength="1000" required></textarea>
-<label for="source">Source or community attribution</label><input id="source" name="source_note" maxlength="300" required>
-<p><small>Submit only material you have the right to share. Do not include private information about other people.</small></p>
-<button type="submit">Submit for review</button>
-</form></article><% } %>
-<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Data Studio | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body>
+  <header class="topbar topbar-dark">
+    <div class="container topbar-inner">
+      <a class="brand" href="/dashboard" aria-label="TechDialect dashboard">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>
+          <span class="brand-wordmark">tech<span>dialect</span>.</span>
+          <span class="brand-sub">Data Studio</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Studio navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/learn/">Lessons</a>
+        <a href="/data/" aria-current="page">Data Studio</a>
+        <a href="/studio/lessons/">Lesson Studio</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-outline-light btn-sm" href="/dashboard">← Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container-narrow" style="padding-bottom:44px">
+      <div class="page-head">
+        <div>
+          <p class="section-kicker">Community terminology</p>
+          <h1>Language Data Studio</h1>
+          <p>Contribute verified Nigerian-language translations. Every submission enters a specialist review queue before publication.</p>
+        </div>
+      </div>
+
+      <% if (flashes && flashes.length) { %>
+      <div class="flash-stack">
+        <% flashes.forEach(function(f) { %>
+        <div class="alert alert-info" role="status"><span><%= f.message %></span></div>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <% if (isAdmin) { %>
+      <section class="mb-3">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Review queue</p>
+            <h2>Pending submissions (<%= rows.length %>)</h2>
+          </div>
+        </div>
+        <% if (rows.length) { %>
+        <div class="dash-stack">
+          <% rows.forEach(function(item) { %>
+          <article class="draft-card">
+            <div class="draft-meta">
+              <span class="status-chip info"><%= item.language %><% if (item.dialect) { %> · <%= item.dialect %><% } %></span>
+              <span>Contributor #<%= item.contributor_id %></span>
+            </div>
+            <h3 style="font-size:1.15rem"><%= item.english_text %> <span style="color:var(--accent)">→</span> <%= item.local_text %></h3>
+            <p class="muted"><%= item.context %></p>
+            <p class="small-note">Source: <%= item.source_note %></p>
+            <div class="action-row mt-1">
+              <form method="post" action="/data/review/<%= item.id %>" class="inline-form">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <input type="hidden" name="decision" value="approved">
+                <button type="submit" class="btn btn-success-solid btn-sm">Approve</button>
+              </form>
+              <form method="post" action="/data/review/<%= item.id %>" class="inline-form">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <input type="hidden" name="decision" value="rejected">
+                <button type="submit" class="btn btn-danger-ghost btn-sm">Reject</button>
+              </form>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+        <% } else { %>
+        <div class="empty-state"><h3>Queue is clear</h3><p class="mt-1">No pending terminology submissions to review right now.</p></div>
+        <% } %>
+      </section>
+
+      <section class="mt-3">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Ready to go live</p>
+            <h2>Approved, awaiting publication (<%= approved.length %>)</h2>
+          </div>
+        </div>
+        <% if (approved.length) { %>
+        <div class="dash-stack">
+          <% approved.forEach(function(item) { %>
+          <article class="draft-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+              <div>
+                <span class="status-chip ok"><%= item.language %></span>
+                <p class="mt-1" style="font-size:1.05rem"><strong><%= item.english_text %></strong> <span style="color:var(--accent)">→</span> <%= item.local_text %></p>
+              </div>
+              <form method="post" action="/data/publish/<%= item.id %>" class="inline-form">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <button type="submit" class="btn btn-primary btn-sm">Publish reviewed term</button>
+              </form>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+        <% } else { %>
+        <div class="empty-state"><p>No approved terms awaiting publication.</p></div>
+        <% } %>
+      </section>
+
+      <% } else { %>
+      <article class="reader-card">
+        <h2 style="font-size:1.25rem;margin-bottom:16px">Submit a translation</h2>
+        <form method="post" action="/data/submit" class="form-stack">
+          <input type="hidden" name="csrf_token" value="<%= csrf %>">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="english">English term <span class="req">*</span></label>
+              <input id="english" name="english_text" class="input" maxlength="250" placeholder="e.g. Photosynthesis" required>
+            </div>
+            <div class="form-group">
+              <label for="local">Translation in your language <span class="req">*</span></label>
+              <input id="local" name="local_text" class="input" maxlength="500" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="language">Language <span class="req">*</span></label>
+              <select id="language" name="language" class="select" required>
+                <% languages.forEach(function(lang) { %><option value="<%= lang %>"><%= lang %></option><% }); %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dialect">Dialect / regional variety <span class="muted" style="font-weight:500">(optional)</span></label>
+              <input id="dialect" name="dialect" class="input" maxlength="100">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="context">How is this term used? <span class="req">*</span></label>
+            <textarea id="context" name="context" class="textarea" maxlength="1000" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="source">Source or community attribution <span class="req">*</span></label>
+            <input id="source" name="source_note" class="input" maxlength="300" required>
+          </div>
+          <div class="callout callout-info">
+            <span>Submit only material you have the right to share. Do not include private information about other people.</span>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-self:start">Submit for review</button>
+        </form>
+      </article>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/studio/lessons/">Lesson Studio</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

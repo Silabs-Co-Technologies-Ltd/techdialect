@@ -1,67 +1,111 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title><%= username %> — Techdialect Badge</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>
-  body { background:#0a0f1e; display:flex; align-items:center; justify-content:center;
-         min-height:100vh; font-family:'Segoe UI',system-ui,sans-serif; margin:0; }
-  .badge-card {
-    width:480px; max-width:94vw; background:linear-gradient(135deg,#0d1b2a,#0a0f1e);
-    border-radius:1.4rem; padding:2.5rem 2rem; text-align:center;
-    border:2px solid <%= badgeColour %>;
-    box-shadow:0 0 40px <%= badgeColour %>55, 0 4px 30px rgba(0,0,0,.5);
-  }
-  .brand { font-size:1rem; font-weight:800; color:#fff; letter-spacing:.08em; }
-  .brand span { color:#e85d04; }
-  .motto { font-size:.72rem; color:#6b7280; letter-spacing:.1em; margin-bottom:1.5rem; }
-  .badge-emoji { font-size:4.5rem; line-height:1; margin:1rem 0 .5rem; }
-  .badge-level { font-size:1.6rem; font-weight:900; color:<%= badgeColour %>; margin-bottom:.25rem; }
-  .badge-name  { font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:.15rem; }
-  .badge-count { font-size:.9rem; color:#9ca3af; margin-bottom:1.5rem; }
-  .lang-grid { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin-bottom:1.5rem; }
-  .lang-pill { background:<%= badgeColour %>22; border:1px solid <%= badgeColour %>88;
-               color:<%= badgeColour %>; border-radius:2rem; padding:.2rem .7rem; font-size:.75rem; font-weight:600; }
-  .url { font-size:.75rem; color:#4b5563; margin-top:1rem; }
-  .url a { color:#e85d04; text-decoration:none; }
-  hr { border-color:#1f2937; margin:1.2rem 0; }
-  .next-badge { font-size:.78rem; color:#6b7280; margin-top:.5rem; }
-  .next-badge span { color:<%= nextColour %>; font-weight:600; }
-</style>
-</head><body>
-<div class="badge-card">
-  <div style="width:46px;height:46px;border-radius:50%;overflow:hidden;margin:0 auto .5rem;background:#fff;"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd logo" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></div>
-  <div class="brand">TECH<span>DIALECT</span></div>
-  <div class="motto">A PRODUCT OF SILABS.COM.NG · TECHNOLOGIA OMNIBUS</div>
-  <% if (userPhoto) { %>
-  <div style="margin:1rem 0 .5rem">
-    <img src="data:image/jpeg;base64,<%= userPhoto %>"
-         style="width:90px;height:90px;border-radius:50%;object-fit:cover;
-                border:4px solid <%= badgeColour %>;
-                box-shadow:0 0 20px <%= badgeColour %>66">
-  </div>
-  <% } else { %>
-  <div class="badge-emoji"><%= badgeEmoji %></div>
-  <% } %>
-  <div class="badge-level"><%= badgeLabel %> Contributor</div>
-  <div class="badge-name"><%= username %></div>
-  <div class="badge-count"><%= contribCount %> translation<%= contribCount !== 1 ? 's' : '' %> contributed</div>
-  <hr/>
-  <% if (langBreakdown.length) { %>
-  <div class="lang-grid">
-    <% langBreakdown.forEach(function([lang, cnt]) { %><span class="lang-pill"><%= lang %>: <%= cnt %></span><% }); %>
-  </div>
-  <% } %>
-  <div class="url"><a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a></div>
-  <div style="margin-top:.6rem">
-    <a href="/badge/<%= encodeURIComponent(username) %>/download"
-       style="display:inline-block;background:<%= badgeColour %>;color:#fff;
-              text-decoration:none;padding:.3rem 1rem;border-radius:2rem;
-              font-size:.75rem;font-weight:700;">
-      ⬇ Download Badge
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title><%= username %> — TechDialect Badge</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+  <style>
+    .badge-stage {
+      width: min(460px, 94vw);
+      background: linear-gradient(155deg, rgba(26, 26, 46, 0.96), rgba(18, 32, 89, 0.94));
+      border-radius: 22px;
+      padding: 38px 30px;
+      text-align: center;
+      border: 1.5px solid <%= badgeColour %>;
+      box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.55), 0 0 36px <%= badgeColour %>33;
+    }
+    .badge-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid <%= badgeColour %>;
+      box-shadow: 0 0 24px <%= badgeColour %>55;
+      margin: 14px auto 12px;
+      display: block;
+    }
+    .badge-emoji { font-size: 4rem; line-height: 1; margin: 16px 0 10px; }
+    .badge-level {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: <%= badgeColour %>;
+      margin-bottom: 4px;
+    }
+    .badge-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .badge-count { font-size: 0.92rem; color: #c8d2ea; margin: 4px 0 20px; font-variant-numeric: tabular-nums; }
+    .badge-langs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 18px 0; }
+    .badge-lang {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #eef2ff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0; }
+    .badge-next { font-size: 0.8rem; color: #aeb9d4; margin-top: 14px; }
+    .badge-next strong { color: <%= nextColour %>; }
+  </style>
+</head>
+<body class="auth-page">
+  <header class="auth-topbar">
+    <a class="brand" href="/" aria-label="TechDialect home">
+      <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+      <span class="brand-wordmark">tech<span>dialect</span>.</span>
     </a>
-  </div>
-  <% if (nextLabel) { %>
-  <div class="next-badge">Next: <span><%= nextEmoji %> <%= nextLabel %></span> at <%= nextAt %> contributions</div>
-  <% } %>
-</div>
-</body></html>
+    <a class="auth-topbar-link" href="/dashboard">Back to dashboard →</a>
+  </header>
+
+  <main class="auth-main">
+    <div class="badge-stage">
+      <div class="auth-logo" style="width:46px;height:46px;margin-bottom:10px;border-color:rgba(255,255,255,.22)">
+        <img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd">
+      </div>
+      <div style="font-family:var(--font-display);font-size:0.9rem;font-weight:800;letter-spacing:0.1em;color:#fff">TECH<span style="color:#ff9d4a">DIALECT</span></div>
+      <div style="font-size:0.7rem;letter-spacing:0.12em;color:#aeb9d4;margin-top:3px">SILABS.COM.NG · TECHNOLOGIA OMNIBUS</div>
+
+      <% if (userPhoto) { %>
+        <img class="badge-avatar" src="data:image/jpeg;base64,<%= userPhoto %>" alt="<%= username %>">
+      <% } else { %>
+        <div class="badge-emoji" aria-hidden="true"><%= badgeEmoji %></div>
+      <% } %>
+
+      <div class="badge-level"><%= badgeLabel %> Contributor</div>
+      <div class="badge-name"><%= username %></div>
+      <div class="badge-count"><%= contribCount %> translation<%= contribCount !== 1 ? 's' : '' %> contributed</div>
+
+      <hr class="badge-divider">
+
+      <% if (langBreakdown.length) { %>
+      <div class="badge-langs">
+        <% langBreakdown.forEach(function([lang, cnt]) { %>
+        <span class="badge-lang"><%= lang %>: <%= cnt %></span>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <div style="margin-top:18px">
+        <a href="/badge/<%= encodeURIComponent(username) %>/download" class="btn btn-primary btn-sm">Download badge SVG</a>
+      </div>
+
+      <% if (nextLabel) { %>
+      <p class="badge-next">Next milestone: <strong><%= nextEmoji %> <%= nextLabel %></strong> at <%= nextAt %> contributions</p>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="auth-foot">
+    A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd
+  </footer>
+</body>
+</html>

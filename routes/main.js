@@ -3,9 +3,12 @@ import bcrypt from "bcryptjs";
 import express from "express";
 import multer from "multer";
 import {
+  ADULT_LESSONS,
   BADGE_LEVELS,
   CATEGORIES,
   MAX_INPUT_CHARS,
+  PATHWAYS,
+  SCHOOL_LESSONS,
   getBadge,
 } from "../data/catalog.js";
 import { parseCsv, toCsv } from "../lib/csv.js";
@@ -78,7 +81,7 @@ function adminRequired(req, res, next) {
   next();
 }
 
-function renderDashboard(req, res, { result = null, lastQuery = "", lang = null } = {}) {
+function renderDashboard(req, res, { result = null, lastQuery = "", lang = null, activeTab = "learn" } = {}) {
   const languages = store.getApprovedLanguages();
   const langNames = languages.map((l) => l.name);
   let selectedLang = lang || req.session.selectedLang || "Tiv";
@@ -93,6 +96,7 @@ function renderDashboard(req, res, { result = null, lastQuery = "", lang = null 
     month: "short",
     year: "numeric",
   });
+  const tab = activeTab === "contribute" ? "contribute" : "learn";
   res.render("dashboard", {
     csrf: ensureCsrf(req),
     flashes: consumeFlashes(req),
@@ -121,6 +125,13 @@ function renderDashboard(req, res, { result = null, lastQuery = "", lang = null 
     badgeColour: badge.colour,
     unreadMsgs: user.role === "admin" ? store.getUnreadCount() : 0,
     userPhoto: store.getPhoto(user.id),
+    activeTab: tab,
+    schoolLessons: SCHOOL_LESSONS,
+    adultLessons: ADULT_LESSONS,
+    pathways: PATHWAYS,
+    publishedVideosCount: store.getVideosPublic().length,
+    publishedCoursesCount: store.getPublicCourses().length,
+    creatorEligibility: store.getCreatorEligibility(user),
   });
 }
 
@@ -133,7 +144,10 @@ router.get("/manifest.json", (_req, res) => {
 
 // ── Auth Routes ──────────────────────────────────────────────────────────────
 router.get("/login", noStore, (req, res) => {
-  if (req.session?.userId) return res.redirect("/dashboard");
+  const signedInUser = currentUser(req);
+  if (signedInUser && signedInUser.approved) {
+    return res.redirect(signedInUser.role === "admin" ? "/admin" : "/dashboard");
+  }
   res.render("auth", {
     pageTitle: "Login",
     mode: "login",
@@ -184,7 +198,7 @@ router.post("/login", noStore, requireCsrf, async (req, res) => {
       });
     }
     flash(req, "success", `Welcome back, ${u.username}!`);
-    res.redirect("/dashboard");
+    res.redirect(u.role === "admin" ? "/admin" : "/dashboard");
   });
 });
 
@@ -264,7 +278,10 @@ router.post("/admin/setup", noStore, requireCsrf, async (req, res) => {
 });
 
 router.get("/register", noStore, (req, res) => {
-  if (req.session?.userId) return res.redirect("/dashboard");
+  const signedInUser = currentUser(req);
+  if (signedInUser && signedInUser.approved) {
+    return res.redirect(signedInUser.role === "admin" ? "/admin" : "/dashboard");
+  }
   res.render("auth", {
     pageTitle: "Register",
     mode: "register",
@@ -409,7 +426,9 @@ router.get("/dashboard", loginRequired, (req, res) => {
   let lang = String(req.query.lang || req.session.selectedLang || "Tiv");
   if (!langNames.has(lang)) lang = [...langNames][0] || "Tiv";
   req.session.selectedLang = lang;
-  renderDashboard(req, res, { lang });
+  const activeTab =
+    req.query.tab === "contribute" || Boolean(req.query.lang) ? "contribute" : "learn";
+  renderDashboard(req, res, { lang, activeTab });
 });
 
 router.post("/translate", loginRequired, requireCsrf, async (req, res) => {
@@ -417,7 +436,7 @@ router.post("/translate", loginRequired, requireCsrf, async (req, res) => {
   const lang = String(req.body.target_lang || req.session.selectedLang || "Tiv");
   req.session.selectedLang = lang;
   const result = await translateText(english, lang);
-  renderDashboard(req, res, { result, lastQuery: english, lang });
+  renderDashboard(req, res, { result, lastQuery: english, lang, activeTab: "contribute" });
 });
 
 router.post("/add", loginRequired, requireCsrf, (req, res) => {
@@ -444,7 +463,7 @@ router.post("/add", loginRequired, requireCsrf, (req, res) => {
   } else {
     flash(req, "info", `"${english}" already exists in ${lang}.`);
   }
-  res.redirect(`/dashboard?lang=${encodeURIComponent(lang)}`);
+  res.redirect(`/dashboard?tab=contribute&lang=${encodeURIComponent(lang)}`);
 });
 
 router.post("/save", loginRequired, requireCsrf, (req, res) => {
@@ -466,7 +485,7 @@ router.post("/save", loginRequired, requireCsrf, (req, res) => {
     flash(req, "info", `"${english}" already exists in ${lang}.`);
   }
   req.session.selectedLang = lang;
-  res.redirect(`/dashboard?lang=${encodeURIComponent(lang)}`);
+  res.redirect(`/dashboard?tab=contribute&lang=${encodeURIComponent(lang)}`);
 });
 
 router.post("/translations/:tid/edit", loginRequired, requireCsrf, (req, res) => {
@@ -487,8 +506,8 @@ router.post("/translations/:tid/edit", loginRequired, requireCsrf, (req, res) =>
     return res.redirect(`/dashboard?lang=${encodeURIComponent(req.session.selectedLang || "Tiv")}`);
   }
   req.session.selectedLang = updatedLang;
-  flash(req, "success", "✅ Translation updated.");
-  res.redirect(`/dashboard?lang=${encodeURIComponent(updatedLang)}`);
+  flash(req, "success", "Translation updated.");
+  res.redirect(`/dashboard?tab=contribute&lang=${encodeURIComponent(updatedLang)}`);
 });
 
 router.post("/upload_csv", loginRequired, upload.single("csv_file"), requireCsrf, (req, res) => {
@@ -535,7 +554,7 @@ router.post("/upload_csv", loginRequired, upload.single("csv_file"), requireCsrf
     flash(req, "danger", `CSV error: ${err.message}`);
   }
   req.session.selectedLang = defaultLang;
-  res.redirect(`/dashboard?lang=${encodeURIComponent(defaultLang)}`);
+  res.redirect(`/dashboard?tab=contribute&lang=${encodeURIComponent(defaultLang)}`);
 });
 
 router.get("/export_csv", loginRequired, (req, res) => {

@@ -341,7 +341,7 @@ export const CATEGORIES = [
 export const STARTER_LANGUAGES = [
   { name: "Tiv", nllb_code: "tiv_Latn" },
   { name: "Yoruba", nllb_code: "yor_Latn" },
-  { name: "Hausa", nllb_code: "hau_Arab" },
+  { name: "Hausa", nllb_code: "hau_Latn" },
   { name: "Igbo", nllb_code: "ibo_Latn" },
   { name: "Nigerian Pidgin", nllb_code: "pcm_Latn" },
 ];
@@ -349,15 +349,44 @@ export const STARTER_LANGUAGES = [
 export const SPECIALTIES = new Set(["science", "language"]);
 export const MAX_INPUT_CHARS = 450;
 export const MAX_CHUNK_CHARS = 400;
-export const SIMILARITY_THRESHOLD = 0.55;
+export const SIMILARITY_THRESHOLD = 0.56;
 export const SHORT_QUERY_THRESHOLD = 0.72;
 export const MIN_FUZZY_QUERY_LEN = 3;
 
+const CONTRACTION_MAP = [
+  [/\bcan't\b/g, "cannot"],
+  [/\bwon't\b/g, "will not"],
+  [/\bshan't\b/g, "shall not"],
+  [/\bi'm\b/g, "i am"],
+  [/\bit's\b/g, "it is"],
+  [/\bthat's\b/g, "that is"],
+  [/\bwhat's\b/g, "what is"],
+  [/\bwho's\b/g, "who is"],
+  [/\bwhere's\b/g, "where is"],
+  [/\bthere's\b/g, "there is"],
+  [/\bhere's\b/g, "here is"],
+  [/\blet's\b/g, "let us"],
+  [/(\w+)n't\b/g, "$1 not"],
+  [/(\w+)'re\b/g, "$1 are"],
+  [/(\w+)'ve\b/g, "$1 have"],
+  [/(\w+)'ll\b/g, "$1 will"],
+];
+
 export function normalizeEnglishText(text) {
-  return String(text || "")
+  let s = String(text || "")
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[\u2018\u2019\u201A\u201B`]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
     .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_]/gu, " ")
+    .toLowerCase();
+  for (const [pattern, replacement] of CONTRACTION_MAP) {
+    s = s.replace(pattern, replacement);
+  }
+  return s
+    .replace(/['"]s\b/g, "")
+    .replace(/[^\p{L}\p{N}\s_-]/gu, " ")
+    .replace(/[-_]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

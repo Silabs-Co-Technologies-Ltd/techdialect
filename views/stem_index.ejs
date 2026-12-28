@@ -22,6 +22,7 @@
         <a href="/learn/" <%= !lesson ? 'aria-current="page"' : '' %>>Lessons</a>
         <a href="/learn/adults">Everyday Tech</a>
         <a href="/videos/">Videos</a>
+        <a href="/courses/">Courses</a>
         <a href="/learn/progress">Progress</a>
       </nav>
       <div class="topbar-right">
@@ -33,6 +34,8 @@
             <a href="/learn/" <%= !lesson ? 'aria-current="page"' : '' %>>Lessons</a>
             <a href="/learn/adults">Everyday Tech</a>
             <a href="/videos/">Videos</a>
+            <a href="/courses/">Courses</a>
+            <a href="/creator/">Creator Studio</a>
             <a href="/learn/progress">Progress</a>
             <a href="/studio/lessons/">Contribute</a>
             <a href="/login">Sign in</a>
@@ -163,9 +166,28 @@
             <p class="reader-kicker">Watch &amp; reinforce</p>
             <h2>Related video tutorials</h2>
             <% if (tutorials && tutorials.length) { %>
-              <% tutorials.forEach(function(tutorial) { %>
+              <% tutorials.forEach(function(tutorial) {
+                const srcType = tutorial.source_type || 'youtube';
+                const srcLabel = srcType === 'vimeo' ? 'Vimeo' : (srcType === 'upload' ? 'Uploaded' : 'YouTube'); %>
               <div class="inline-video-card">
                 <div class="video-stage" data-video-player>
+                  <% if (srcType === 'upload' && tutorial.file_name) { %>
+                  <button type="button" class="video-placeholder" data-video-file="<%= tutorial.file_name %>"
+                    aria-label="Play uploaded video: <%= tutorial.title %>">
+                    <span class="play-circle" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                    <span class="play-label">Play tutorial</span>
+                  </button>
+                  <% } else if (srcType === 'vimeo' && tutorial.video_id) { %>
+                  <button type="button" class="video-placeholder" data-vimeo-id="<%= tutorial.video_id %>"
+                    aria-label="Load Vimeo video: <%= tutorial.title %>">
+                    <span class="play-circle" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </span>
+                    <span class="play-label">Play Vimeo tutorial</span>
+                  </button>
+                  <% } else { %>
                   <button type="button" class="video-placeholder" data-youtube-id="<%= tutorial.video_id %>"
                     aria-label="Load YouTube video: <%= tutorial.title %>">
                     <span class="play-circle" aria-hidden="true">
@@ -173,20 +195,27 @@
                     </span>
                     <span class="play-label">Play tutorial on YouTube</span>
                   </button>
+                  <% } %>
                 </div>
                 <div class="video-body">
-                  <p class="video-meta"><%= tutorial.language %></p>
+                  <p class="video-meta"><%= tutorial.language %> · <%= srcLabel %><% if (tutorial.creator_name) { %> · By <%= tutorial.creator_name %><% } %></p>
                   <h3><%= tutorial.title %></h3>
                   <% if (tutorial.description) { %><p class="video-desc"><%= tutorial.description %></p><% } %>
                   <div class="video-foot">
-                    <span class="small-note">Loads only when you click Play.</span>
+                    <span class="small-note"><%= srcType === 'upload' ? 'Streams directly from TechDialect.' : 'Loads only when you click Play.' %></span>
+                    <% if (srcType === 'vimeo' && tutorial.video_id) { %>
+                    <a href="https://vimeo.com/<%= tutorial.video_id %>" target="_blank" rel="noopener noreferrer">Open on Vimeo ↗</a>
+                    <% } else if (srcType === 'upload') { %>
+                    <a href="/creator/">Add yours →</a>
+                    <% } else { %>
                     <a href="https://www.youtube.com/watch?v=<%= tutorial.video_id %>" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+                    <% } %>
                   </div>
                 </div>
               </div>
               <% }); %>
             <% } else { %>
-              <p class="muted mt-1">No YouTube tutorials have been linked to this lesson yet. <a href="/videos/">Browse the video library →</a></p>
+              <p class="muted mt-1">No video tutorials have been linked to this lesson yet. <a href="/videos/">Browse the video library →</a> or <a href="/creator/">add your own tutorial →</a></p>
             <% } %>
           </section>
         </div>
@@ -419,6 +448,8 @@
         <a href="/learn/">Lessons</a>
         <a href="/learn/adults">Everyday Tech</a>
         <a href="/videos/">Videos</a>
+        <a href="/courses/">Courses</a>
+        <a href="/creator/">Creator Studio</a>
         <a href="/learn/progress">Progress</a>
         <a href="/login">Sign in</a>
       </nav>

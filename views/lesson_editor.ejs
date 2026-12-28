@@ -1,91 +1,251 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Editorial Studio | TechDialect</title><style>body{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f7ff;color:#1a1a2e;margin:0}
-main{max-width:850px;margin:2rem auto;padding:1rem}section{background:white;border:1px solid #dbe2f0;padding:1.5rem;margin:1rem 0;border-radius:14px;box-shadow:0 2px 10px rgba(26,26,46,.04)}
-label{display:block;margin:.8rem 0 .2rem;font-weight:600;color:#1a1a2e}input,textarea,select{box-sizing:border-box;width:100%;padding:.7rem;font:inherit;border:1px solid #c6d0e6;border-radius:8px}
-button{padding:.7rem 1.1rem;background:linear-gradient(135deg,#e85d04,#f48c06);color:white;border:0;border-radius:8px;margin:.4rem 0;font-weight:700;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f48c06}
-a{color:#1e2fa3;font-weight:600;text-decoration:none}a:hover{color:#e85d04;text-decoration:underline}
-small{color:#525d75}
-.silabs-footer{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2f0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.82rem;color:#525d75;flex-wrap:wrap}
-.silabs-footer-logo{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:inline-flex;border:1px solid #c6d0e6}
-.silabs-footer-logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);display:block}
-.silabs-footer a{color:#1a1a2e;font-weight:700;text-decoration:none}</style></head><body><main><a href="/learn/">← Learning</a> · <a href="/dashboard">Dashboard</a><h1>Editorial Studio</h1>
-<p>Technical accuracy and language reviews must be completed by different assigned specialists before publication. Adult technology lessons must also include reviewed practical steps.</p>
-<% if (isAdmin) { %><p><a href="/studio/reviewers/">Manage reviewers</a></p><% } %>
-<section><h2><%= editDraft ? 'Edit your lesson draft' : 'Contribute a local-language lesson draft' %></h2>
-<p>Approved contributors can draft an edition. Only the original author may edit it before publication.
-Every draft requires two independent reviewers and final administrator publication.</p>
-<form method="post" action="/studio/lessons/save">
-<input type="hidden" name="csrf_token" value="<%= csrf %>">
-<label for="slug">STEM lesson</label><select id="slug" name="lesson_slug">
-<% lessons.forEach(function(x) { %><option value="<%= x.slug %>" <%= editDraft && editDraft.lesson_slug === x.slug ? 'selected' : '' %>><%= x.subject %> · <%= x.title %></option><% }); %></select>
-<details open><summary>English source lesson (translate, do not copy blindly)</summary>
-<h3 id="source-title"></h3><p id="source-explanation"></p>
-<h4>Original step-by-step guidance</h4><ol id="source-steps"></ol>
-<h4>Original practice activity</h4><p id="source-task"></p>
-<h4>Original question</h4><p id="source-question"></p>
-</details>
-<label for="lang">Approved language</label><select id="lang" name="language" required>
-<% languages.forEach(function(lang) { %><option value="<%= lang %>" <%= editDraft && editDraft.language === lang ? 'selected' : '' %>><%= lang %></option><% }); %></select>
-<label for="dialect">Dialect (optional)</label><input id="dialect" name="dialect" maxlength="100" value="<%= editDraft ? editDraft.dialect : '' %>">
-<label for="explain">Explanation in the selected language</label><textarea id="explain" name="explanation" maxlength="3000" required><%= editDraft ? editDraft.explanation : '' %></textarea>
-<label for="example">Local example</label><textarea id="example" name="example_text" maxlength="1000" required><%= editDraft ? editDraft.example_text : '' %></textarea>
-<label for="question">Quiz question in the selected language</label><textarea id="question" name="question" maxlength="500" required><%= editDraft ? editDraft.question : '' %></textarea>
-<label for="steps">Reviewed practical steps (one per line, required for adult lessons)</label>
-<textarea id="steps" name="steps_text" maxlength="2000" rows="4" placeholder="Describe each step in the selected language"><%= prefillSteps %></textarea>
-<label for="task">Reviewed practice activity (required for adult lessons)</label>
-<textarea id="task" name="task_text" maxlength="600" rows="2"><%= editDraft ? editDraft.task_text : '' %></textarea>
-<label for="narration">Optional recorded local-language audio URL</label>
-<input id="narration" type="url" name="audio_url" maxlength="500"
-placeholder="https://res.cloudinary.com/.../recording.mp3" value="<%= editDraft ? editDraft.audio_url : '' %>">
-<p><small>Audio is linked, not uploaded here. Use an authorized recording hosted on Cloudinary or public Vercel Blob.
-The audio URL is not exposed to learners until independent reviews and publication.</small></p>
-<label for="options">Three answer choices, one per line (first one must be correct)</label><textarea id="options" name="options" maxlength="1000" required><%= prefillOptions %></textarea>
-<button><%= editDraft ? 'Update my draft (resets reviews)' : 'Submit draft for review' %></button></form>
-<script type="application/json" id="source-lessons"><%- sourceLessonsJson %></script>
-<script>
-(function(){
-  const lessonSelect=document.getElementById('slug');
-  const data=JSON.parse(document.getElementById('source-lessons').textContent);
-  const title=document.getElementById('source-title');
-  const explanation=document.getElementById('source-explanation');
-  const steps=document.getElementById('source-steps');
-  const task=document.getElementById('source-task');
-  const question=document.getElementById('source-question');
-  function update(){
-    const current=data[lessonSelect.value];
-    if(!current)return;
-    title.textContent=current.title || '';
-    explanation.textContent=current.explanation || '';
-    task.textContent=current.task || 'Use the source lesson example.';
-    question.textContent=current.question || '';
-    steps.replaceChildren();
-    (current.steps || []).forEach(function(line){
-      const li=document.createElement('li');li.textContent=line;steps.appendChild(li);
-    });
-  }
-  lessonSelect.addEventListener('change',update);
-  update();
-})();
-</script></section>
-<% editions.forEach(function(x) { %><section><h2><%= x.lesson_slug %> · <%= x.language %></h2>
-<p><%= x.explanation %></p>
-<% if (x.steps_json && x.steps_json !== '[]') { %><h3>Practical steps for review</h3><p><%= x.steps_json %></p><% } %>
-<% if (x.task_text) { %><h3>Practice activity</h3><p><%= x.task_text %></p><% } %>
-<% if (x.audio_url) { %><p>Recorded narration URL: <a href="<%= x.audio_url %>" target="_blank" rel="noopener noreferrer">Listen for editorial review</a></p><% } %>
-<h3>Quiz</h3><p><%= x.question %> · <%= x.options_json %></p>
-<% if (!x.published_at && x.created_by === actorId) { %>
-<p><a href="/studio/lessons/?edit=<%= x.id %>">Edit my draft</a></p><% } %>
-<small>Author #<%= x.created_by %> · Technical/science: <%= x.science_reviewed_by ? 'reviewed' : 'pending' %> · Language: <%= x.language_reviewed_by ? 'reviewed' : 'pending' %> · <%= x.published_at ? 'published' : 'unpublished' %></small>
-<% if (!x.published_at) { %>
-<% if (canScience && x.created_by !== actorId && x.language_reviewed_by !== actorId && !x.science_reviewed_by) { %>
-<form method="post" action="/studio/lessons/<%= x.id %>/science">
-<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Approve science</button></form><% } %>
-<% if (canLanguage && x.created_by !== actorId && x.science_reviewed_by !== actorId && !x.language_reviewed_by) { %>
-<form method="post" action="/studio/lessons/<%= x.id %>/language">
-<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Approve language</button></form><% } %>
-<% if (isAdmin && x.science_reviewed_by && x.language_reviewed_by) { %>
-<form method="post" action="/studio/lessons/<%= x.id %>/publish">
-<input type="hidden" name="csrf_token" value="<%= csrf %>"><button type="submit">Publish</button></form><% } %>
-<% } %></section><% }); %>
-<footer class="silabs-footer"><span class="silabs-footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span><span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span></footer>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Editorial Studio | TechDialect</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body>
+  <header class="topbar topbar-dark">
+    <div class="container topbar-inner">
+      <a class="brand" href="/dashboard" aria-label="TechDialect dashboard">
+        <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>
+          <span class="brand-wordmark">tech<span>dialect</span>.</span>
+          <span class="brand-sub">Editorial Studio</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Studio navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/learn/">Lessons</a>
+        <a href="/data/">Data Studio</a>
+        <a href="/studio/lessons/" aria-current="page">Lesson Studio</a>
+      </nav>
+      <div class="topbar-right">
+        <% if (isAdmin) { %><a class="btn btn-outline-light btn-sm" href="/studio/reviewers/">Reviewers</a><% } %>
+        <a class="btn btn-primary btn-sm" href="/learn/">Open Learn</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container" style="padding-bottom:44px">
+      <div class="page-head">
+        <div>
+          <p class="section-kicker">Local-language lesson authoring</p>
+          <h1>Editorial Studio</h1>
+          <p>Technical accuracy and language reviews are completed by separate assigned specialists before publication. Everyday Tech lessons must include reviewed practical steps.</p>
+        </div>
+        <% if (isAdmin) { %><a href="/studio/reviewers/" class="btn btn-secondary btn-sm">Manage reviewers →</a><% } %>
+      </div>
+
+      <div class="studio-grid">
+        <section class="reader-card">
+          <h2 style="font-size:1.25rem;margin-bottom:6px"><%= editDraft ? 'Edit your lesson draft' : 'Draft a local-language edition' %></h2>
+          <p class="small-note mb-2">Only the original author may edit a draft before publication. Every draft requires two independent reviews and final admin publication.</p>
+
+          <form method="post" action="/studio/lessons/save" class="form-stack">
+            <input type="hidden" name="csrf_token" value="<%= csrf %>">
+            <div class="form-group">
+              <label for="slug">Lesson</label>
+              <select id="slug" name="lesson_slug" class="select">
+                <% lessons.forEach(function(x) { %>
+                <option value="<%= x.slug %>" <%= editDraft && editDraft.lesson_slug === x.slug ? 'selected' : '' %>><%= x.subject %> · <%= x.title %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <details class="source-preview" open>
+              <summary>English source lesson (reference while translating)</summary>
+              <h3 id="source-title"></h3>
+              <p id="source-explanation" class="mt-1"></p>
+              <h4>Original step-by-step guidance</h4>
+              <ol id="source-steps"></ol>
+              <h4>Original practice activity</h4>
+              <p id="source-task"></p>
+              <h4>Original question</h4>
+              <p id="source-question"></p>
+            </details>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="lang">Approved language <span class="req">*</span></label>
+                <select id="lang" name="language" class="select" required>
+                  <% languages.forEach(function(lang) { %>
+                  <option value="<%= lang %>" <%= editDraft && editDraft.language === lang ? 'selected' : '' %>><%= lang %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dialect">Dialect <span class="muted" style="font-weight:500">(optional)</span></label>
+                <input id="dialect" name="dialect" class="input" maxlength="100" value="<%= editDraft ? editDraft.dialect : '' %>">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="explain">Explanation in the selected language <span class="req">*</span></label>
+              <textarea id="explain" name="explanation" class="textarea" rows="4" maxlength="3000" required><%= editDraft ? editDraft.explanation : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="example">Local example <span class="req">*</span></label>
+              <textarea id="example" name="example_text" class="textarea" rows="2" maxlength="1000" required><%= editDraft ? editDraft.example_text : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="question">Quiz question in the selected language <span class="req">*</span></label>
+              <textarea id="question" name="question" class="textarea" rows="2" maxlength="500" required><%= editDraft ? editDraft.question : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="options">Three answer choices, one per line <span class="req">*</span></label>
+              <textarea id="options" name="options" class="textarea" rows="3" maxlength="1000" required><%= prefillOptions %></textarea>
+              <span class="form-help">Put the correct answer on the first line; choices are shuffled for learners.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="steps">Reviewed practical steps (one per line)</label>
+              <textarea id="steps" name="steps_text" class="textarea" maxlength="2000" rows="3" placeholder="Required for Everyday Tech lessons"><%= prefillSteps %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="task">Reviewed practice activity</label>
+              <textarea id="task" name="task_text" class="textarea" maxlength="600" rows="2"><%= editDraft ? editDraft.task_text : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="narration">Recorded narration URL <span class="muted" style="font-weight:500">(optional)</span></label>
+              <input id="narration" type="url" name="audio_url" class="input" maxlength="500" placeholder="https://res.cloudinary.com/.../recording.mp3" value="<%= editDraft ? editDraft.audio_url : '' %>">
+              <span class="form-help">Authorized Cloudinary or public Vercel Blob link. Hidden from learners until published.</span>
+            </div>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary"><%= editDraft ? 'Update draft (resets reviews)' : 'Submit draft for review' %></button>
+              <% if (editDraft) { %><a href="/studio/lessons/" class="btn btn-secondary">Cancel edit</a><% } %>
+            </div>
+          </form>
+        </section>
+
+        <section class="dash-stack" aria-label="Submitted lesson editions">
+          <div class="section-head" style="margin-bottom:0">
+            <div>
+              <p class="section-kicker">Drafts &amp; reviews</p>
+              <h2>Recent editions (<%= editions.length %>)</h2>
+            </div>
+          </div>
+          <% if (editions.length) { %>
+            <% editions.forEach(function(x) {
+              let parsedSteps = [];
+              let parsedOpts = [];
+              try { parsedSteps = JSON.parse(x.steps_json || '[]'); } catch (e) {}
+              try { parsedOpts = JSON.parse(x.options_json || '[]'); } catch (e) {}
+            %>
+            <article class="draft-card">
+              <div class="draft-meta">
+                <span class="status-chip info"><%= x.language %><% if (x.dialect) { %> · <%= x.dialect %><% } %></span>
+                <span class="status-chip <%= x.published_at ? 'ok' : 'pending' %>"><%= x.published_at ? 'Published' : 'In review' %></span>
+              </div>
+              <h3 style="font-size:1.05rem"><%= x.lesson_slug %></h3>
+              <p class="muted" style="font-size:0.9rem"><%= x.explanation %></p>
+              <% if (parsedSteps.length) { %>
+              <div class="small-note"><strong>Steps:</strong> <%= parsedSteps.join(' · ') %></div>
+              <% } %>
+              <% if (x.task_text) { %>
+              <div class="small-note"><strong>Activity:</strong> <%= x.task_text %></div>
+              <% } %>
+              <% if (x.audio_url) { %>
+              <div class="small-note"><a href="<%= x.audio_url %>" target="_blank" rel="noopener noreferrer">Listen to narration ↗</a></div>
+              <% } %>
+              <div class="small-note"><strong>Quiz:</strong> <%= x.question %><% if (parsedOpts.length) { %> — <%= parsedOpts.join(' / ') %><% } %></div>
+              <div class="draft-meta" style="padding-top:8px;border-top:1px solid #edf1f8">
+                <span>Author #<%= x.created_by %></span>
+                <span class="tag-inline <%= x.science_reviewed_by ? 'success' : 'muted' %>">Tech: <%= x.science_reviewed_by ? 'Approved ✓' : 'Pending' %></span>
+                <span class="tag-inline <%= x.language_reviewed_by ? 'success' : 'muted' %>">Lang: <%= x.language_reviewed_by ? 'Approved ✓' : 'Pending' %></span>
+              </div>
+              <div class="action-row">
+                <% if (!x.published_at && x.created_by === actorId) { %>
+                <a href="/studio/lessons/?edit=<%= x.id %>" class="btn btn-secondary btn-sm">Edit draft</a>
+                <% } %>
+                <% if (!x.published_at) { %>
+                  <% if (canScience && x.created_by !== actorId && x.language_reviewed_by !== actorId && !x.science_reviewed_by) { %>
+                  <form method="post" action="/studio/lessons/<%= x.id %>/science" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <button type="submit" class="btn btn-royal btn-sm">Approve technical</button>
+                  </form>
+                  <% } %>
+                  <% if (canLanguage && x.created_by !== actorId && x.science_reviewed_by !== actorId && !x.language_reviewed_by) { %>
+                  <form method="post" action="/studio/lessons/<%= x.id %>/language" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <button type="submit" class="btn btn-royal btn-sm">Approve language</button>
+                  </form>
+                  <% } %>
+                  <% if (isAdmin && x.science_reviewed_by && x.language_reviewed_by) { %>
+                  <form method="post" action="/studio/lessons/<%= x.id %>/publish" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+                  </form>
+                  <% } %>
+                <% } %>
+              </div>
+            </article>
+            <% }); %>
+          <% } else { %>
+            <div class="empty-state"><p>No lesson editions submitted yet.</p></div>
+          <% } %>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="application/json" id="source-lessons"><%- sourceLessonsJson %></script>
+  <script>
+  (function(){
+    const lessonSelect = document.getElementById('slug');
+    const data = JSON.parse(document.getElementById('source-lessons').textContent);
+    const title = document.getElementById('source-title');
+    const explanation = document.getElementById('source-explanation');
+    const steps = document.getElementById('source-steps');
+    const task = document.getElementById('source-task');
+    const question = document.getElementById('source-question');
+    function update(){
+      const current = data[lessonSelect.value];
+      if (!current) return;
+      title.textContent = current.title || '';
+      explanation.textContent = current.explanation || '';
+      task.textContent = current.task || 'Use the source lesson example.';
+      question.textContent = current.question || '';
+      steps.replaceChildren();
+      (current.steps || []).forEach(function(line){
+        const li = document.createElement('li');
+        li.textContent = line;
+        steps.appendChild(li);
+      });
+    }
+    lessonSelect.addEventListener('change', update);
+    update();
+  })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+        <span>TechDialect — a product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/learn/">Lessons</a>
+        <a href="/data/">Data Studio</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

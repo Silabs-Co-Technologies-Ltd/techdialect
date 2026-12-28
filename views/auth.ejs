@@ -1,71 +1,149 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="csrf-token" content="<%= csrf %>">
-<title>Techdialect — <%= pageTitle %></title>
-<meta name="description" content="Nigerian Language Dataset Engine — Building the future of local language technology.">
-<meta property="og:title" content="Techdialect">
-<meta property="og:description" content="Translating English into Nigerian languages using AI while building community-powered datasets.">
-<meta property="og:type" content="website">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#e85d04">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<style>
-body{background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;}
-.auth-card{background:#fff;border-radius:1.2rem;padding:2.5rem 2rem;box-shadow:0 8px 40px rgba(0,0,0,.35);width:100%;max-width:420px;}
-.brand{font-size:1.5rem;font-weight:900;color:#1a1a2e;}.brand span{color:#e85d04;}
-.sub{font-size:.78rem;color:#6c757d;margin-bottom:1.5rem;}
-.btn-primary{background:linear-gradient(135deg,#e85d04,#f48c06);border:none;font-weight:700;}
-.form-label{font-weight:600;font-size:.88rem;}
-</style></head><body>
-<div class="auth-card">
-  <div class="text-center mb-4">
-    <div style="width:68px;height:68px;border-radius:50%;overflow:hidden;margin:0 auto .65rem;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab & Co Technologies Ltd logo" style="width:100%;height:100%;object-fit:cover;transform:scale(1.06);"></div>
-    <a href="/" style="text-decoration:none"><div class="brand">Tech<span>dialect</span></div></a>
-    <div class="sub">A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer" style="color:#e85d04;font-weight:700;text-decoration:none;">silabs.com.ng</a> · Nigerian Language Dataset Engine</div>
-  </div>
-  <% flashes.forEach(function(f) { %>
-    <div class="alert alert-<%= f.category %> py-2 small"><%= f.message %></div>
-  <% }); %>
-  <% if (mode === 'login') { %>
-  <form method="POST" action="/login">
-    <input type="hidden" name="csrf_token" value="<%= csrf %>">
-    <h5 class="fw-bold mb-4">Sign In</h5>
-    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" autocomplete="username" required autofocus></div>
-    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" autocomplete="current-password" required></div>
-    <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
-    <div class="text-center"><small class="text-muted">No account? <a href="/register">Register here</a></small></div>
-    <% if (typeof canSetupAdmin !== 'undefined' && canSetupAdmin) { %>
-    <div class="alert alert-warning py-2 small mt-3 mb-0 text-center">
-      No admin account exists yet. <a href="/admin/setup" class="fw-semibold">Complete first-time admin setup</a>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>TechDialect — <%= pageTitle %></title>
+  <meta name="description" content="Nigerian Language Dataset Engine — Building the future of local language technology.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body class="auth-page">
+  <header class="auth-topbar">
+    <a class="brand" href="/" aria-label="TechDialect home">
+      <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+      <span class="brand-wordmark">tech<span>dialect</span>.</span>
+    </a>
+    <a class="auth-topbar-link" href="/learn/">Browse free lessons →</a>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd logo"></div>
+        <h1>tech<span style="color:var(--accent)">dialect</span>.</h1>
+        <p>A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Contributor Portal</p>
+      </div>
+
+      <% if (flashes && flashes.length) { %>
+      <div class="flash-stack">
+        <% flashes.forEach(function(f) { %>
+        <div class="alert alert-<%= f.category %>" role="status"><span><%= f.message %></span></div>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <% if (mode === 'login') { %>
+      <form method="POST" action="/login" class="form-stack">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <h2 style="font-size:1.25rem">Sign in</h2>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" class="input" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" type="password" name="password" class="input" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">Sign in</button>
+      </form>
+      <p class="auth-switch">No account yet? <a href="/register">Register as a contributor</a></p>
+      <% if (typeof canSetupAdmin !== 'undefined' && canSetupAdmin) { %>
+      <div class="alert alert-warning mt-2" style="text-align:center;display:block">
+        No admin account exists yet. <a href="/admin/setup" style="font-weight:700;color:var(--accent-ink)">Complete first-time admin setup</a>
+      </div>
+      <% } %>
+
+      <% } else if (mode === 'setup') { %>
+      <form method="POST" action="/admin/setup" class="form-stack">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <h2 style="font-size:1.25rem">First-time admin setup</h2>
+        <div class="alert alert-warning">
+          <span>This one-time setup locks automatically as soon as the admin account is created.</span>
+        </div>
+        <div class="form-group">
+          <label for="setup-user">Admin username</label>
+          <input id="setup-user" type="text" name="username" class="input" minlength="3" maxlength="40" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="setup-email">Admin email</label>
+          <input id="setup-email" type="email" name="email" class="input" maxlength="160" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="setup-pw">Strong password</label>
+          <div class="pw-wrap">
+            <input id="setup-pw" type="password" name="password" class="input" minlength="12" maxlength="256" autocomplete="new-password" required>
+            <button type="button" class="pw-toggle" data-toggle-pw="setup-pw" aria-label="Show password">Show</button>
+          </div>
+          <span class="form-help">At least 12 characters with upper &amp; lower case letters and a number.</span>
+        </div>
+        <div class="form-group">
+          <label for="setup-confirm">Confirm password</label>
+          <input id="setup-confirm" type="password" name="confirm" class="input" minlength="12" maxlength="256" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">Create admin account</button>
+      </form>
+      <p class="auth-switch"><a href="/login">← Back to sign in</a></p>
+
+      <% } else { %>
+      <form method="POST" action="/register" class="form-stack">
+        <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <h2 style="font-size:1.25rem">Create contributor account</h2>
+        <div class="form-group">
+          <label for="reg-user">Username</label>
+          <input id="reg-user" type="text" name="username" class="input" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" name="email" class="input" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-pw">Password</label>
+          <div class="pw-wrap">
+            <input id="reg-pw" type="password" name="password" class="input" minlength="12" maxlength="256" autocomplete="new-password" required>
+            <button type="button" class="pw-toggle" data-toggle-pw="reg-pw" aria-label="Show password">Show</button>
+          </div>
+          <span class="form-help">Minimum 12 characters.</span>
+        </div>
+        <div class="form-group">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" name="confirm" class="input" minlength="12" maxlength="256" autocomplete="new-password" required>
+        </div>
+        <div class="alert alert-info">
+          <span>After registering, an administrator must approve your account before you can sign in.</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+      <% } %>
     </div>
-    <% } %>
-  </form>
-  <% } else if (mode === 'setup') { %>
-  <form method="POST" action="/admin/setup">
-    <input type="hidden" name="csrf_token" value="<%= csrf %>">
-    <h5 class="fw-bold mb-3">First-Time Admin Setup</h5>
-    <div class="alert alert-warning py-2 small mb-3"><i class="bi bi-shield-lock me-1"></i>This one-time setup locks automatically as soon as the admin account is created.</div>
-    <div class="mb-3"><label class="form-label">Admin Username</label><input type="text" name="username" class="form-control" minlength="3" maxlength="40" autocomplete="username" required autofocus></div>
-    <div class="mb-3"><label class="form-label">Admin Email</label><input type="email" name="email" class="form-control" maxlength="160" autocomplete="email" required></div>
-    <div class="mb-3"><label class="form-label">Strong Password</label><input type="password" name="password" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required><div class="form-text">At least 12 characters with upper &amp; lower case letters and a number.</div></div>
-    <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" name="confirm" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
-    <button type="submit" class="btn btn-primary w-100 mb-3">Create Admin Account</button>
-    <div class="text-center"><small class="text-muted"><a href="/login">Back to Sign In</a></small></div>
-  </form>
-  <% } else { %>
-  <form method="POST" action="/register">
-    <input type="hidden" name="csrf_token" value="<%= csrf %>">
-    <h5 class="fw-bold mb-4">Create Account</h5>
-    <div class="mb-3"><label class="form-label">Username</label><input type="text" name="username" class="form-control" autocomplete="username" required autofocus></div>
-    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" autocomplete="email" required></div>
-    <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
-    <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" name="confirm" class="form-control" minlength="12" maxlength="256" autocomplete="new-password" required></div>
-    <div class="alert alert-info py-2 small mb-3"><i class="bi bi-info-circle me-1"></i>After registering, an admin must approve your account before you can log in.</div>
-    <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
-    <div class="text-center"><small class="text-muted">Have an account? <a href="/login">Sign in</a></small></div>
-  </form>
-  <% } %>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body></html>
+  </main>
+
+  <footer class="auth-foot">
+    © TechDialect · A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd
+  </footer>
+
+  <script>
+  document.querySelectorAll('[data-toggle-pw]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const input = document.getElementById(btn.dataset.togglePw);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+  </script>
+</body>
+</html>

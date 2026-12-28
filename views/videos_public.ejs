@@ -23,17 +23,20 @@
         <a href="/learn/">Lessons</a>
         <a href="/learn/adults">Everyday Tech</a>
         <a href="/videos/" aria-current="page">Videos</a>
+        <a href="/courses/">Courses</a>
         <a href="/learn/progress">Progress</a>
       </nav>
       <div class="topbar-right">
-        <a class="btn btn-dark btn-sm" href="/studio/lessons/">Contribute</a>
+        <a class="btn btn-dark btn-sm" href="/creator/"><%= signedIn ? 'Creator Studio' : 'Add a tutorial' %></a>
         <details class="mobile-nav">
           <summary>Menu</summary>
           <nav class="mobile-drawer" aria-label="Mobile navigation">
             <a href="/learn/">Lessons</a>
             <a href="/learn/adults">Everyday Tech</a>
             <a href="/videos/" aria-current="page">Videos</a>
+            <a href="/courses/">Courses</a>
             <a href="/learn/progress">Progress</a>
+            <a href="/creator/"><%= signedIn ? 'Creator Studio' : 'Add a tutorial' %></a>
             <a href="/studio/lessons/">Contribute</a>
           </nav>
         </details>
@@ -46,7 +49,11 @@
       <div class="container">
         <p class="hero-eyebrow">TechDialect Video Library</p>
         <h1>Watch tutorials alongside the <em>lessons.</em></h1>
-        <p class="hero-lead">Curated YouTube walkthroughs paired with TechDialect topics. Videos only load when you press Play so browsing stays fast and light on data.</p>
+        <p class="hero-lead">Community and curated walkthroughs from YouTube, Vimeo, and direct uploads. Videos load only when you press Play so browsing stays fast and light on data.</p>
+        <div class="hero-actions">
+          <a href="/creator/" class="btn btn-primary">Add a tutorial</a>
+          <a href="/courses/" class="btn btn-ghost-light">Browse courses →</a>
+        </div>
       </div>
     </section>
 
@@ -73,6 +80,15 @@
                   <% }); %>
                 </select>
               </div>
+              <div class="field">
+                <label for="source">Source</label>
+                <select name="source" id="source" class="select-control">
+                  <option value="">All sources</option>
+                  <option value="youtube" <%= selectedSource === 'youtube' ? 'selected' : '' %>>YouTube</option>
+                  <option value="vimeo" <%= selectedSource === 'vimeo' ? 'selected' : '' %>>Vimeo</option>
+                  <option value="upload" <%= selectedSource === 'upload' ? 'selected' : '' %>>Uploaded video</option>
+                </select>
+              </div>
               <button type="submit" class="btn btn-primary">Filter tutorials</button>
             </div>
             <p class="small-note mono" role="status"><%= videos.length %> tutorial<%= videos.length === 1 ? '' : 's' %> shown</p>
@@ -84,9 +100,28 @@
         <div class="video-grid">
           <% if (videos.length) { %>
             <% videos.forEach(function(item) {
-              const lesson = item.lesson_slug ? lessons[item.lesson_slug] : null; %>
+              const lesson = item.lesson_slug ? lessons[item.lesson_slug] : null;
+              const srcType = item.source_type || 'youtube';
+              const srcLabel = srcType === 'vimeo' ? 'Vimeo' : (srcType === 'upload' ? 'Uploaded' : 'YouTube'); %>
             <article class="video-card">
               <div class="video-stage" data-video-player>
+                <% if (srcType === 'upload' && item.file_name) { %>
+                <button type="button" class="video-placeholder" data-video-file="<%= item.file_name %>"
+                  aria-label="Play uploaded video: <%= item.title %>">
+                  <span class="play-circle" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </span>
+                  <span class="play-label">Play tutorial</span>
+                </button>
+                <% } else if (srcType === 'vimeo' && item.video_id) { %>
+                <button type="button" class="video-placeholder" data-vimeo-id="<%= item.video_id %>"
+                  aria-label="Load Vimeo video: <%= item.title %>">
+                  <span class="play-circle" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </span>
+                  <span class="play-label">Play Vimeo tutorial</span>
+                </button>
+                <% } else { %>
                 <button type="button" class="video-placeholder" data-youtube-id="<%= item.video_id %>"
                   aria-label="Load YouTube video: <%= item.title %>">
                   <span class="play-circle" aria-hidden="true">
@@ -94,9 +129,12 @@
                   </span>
                   <span class="play-label">Play tutorial</span>
                 </button>
+                <% } %>
               </div>
               <div class="video-body">
-                <p class="video-meta"><%= item.language %><% if (lesson) { %> · <%= lesson.subject %><% } %></p>
+                <p class="video-meta">
+                  <%= item.language %> · <%= srcLabel %><% if (lesson) { %> · <%= lesson.subject %><% } %><% if (item.creator_name) { %> · By <%= item.creator_name %><% } %>
+                </p>
                 <h2><%= item.title %></h2>
                 <% if (item.description) { %><p class="video-desc"><%= item.description %></p><% } %>
                 <div class="video-foot">
@@ -105,7 +143,13 @@
                   <% } else { %>
                   <span class="small-note">Standalone tutorial</span>
                   <% } %>
+                  <% if (srcType === 'vimeo' && item.video_id) { %>
+                  <a href="https://vimeo.com/<%= item.video_id %>" rel="noopener noreferrer" target="_blank">Vimeo ↗</a>
+                  <% } else if (srcType === 'upload') { %>
+                  <span class="small-note">Direct upload</span>
+                  <% } else { %>
                   <a href="https://www.youtube.com/watch?v=<%= item.video_id %>" rel="noopener noreferrer" target="_blank">YouTube ↗</a>
+                  <% } %>
                 </div>
               </div>
             </article>
@@ -113,15 +157,15 @@
           <% } else { %>
             <div class="empty-state">
               <h3>No matching tutorials yet</h3>
-              <p class="mt-1">Published videos appear here once added by a TechDialect administrator. Try clearing your filters or jump into a reading lesson.</p>
+              <p class="mt-1">Have a helpful walkthrough to share? Submit your own YouTube link, Vimeo link, or uploaded video in Creator Studio.</p>
               <div class="action-row mt-2" style="justify-content:center">
                 <a href="/videos/" class="btn btn-secondary btn-sm">Clear filters</a>
-                <a href="/learn/" class="btn btn-primary btn-sm">Browse lessons</a>
+                <a href="/creator/" class="btn btn-primary btn-sm">Add a tutorial</a>
               </div>
             </div>
           <% } %>
         </div>
-        <p class="small-note mt-3">YouTube is loaded only when you select Play. Playback requires an internet connection and may share standard browser metadata with YouTube.</p>
+        <p class="small-note mt-3">Embedded videos (YouTube and Vimeo) load only when you press Play. Uploaded videos stream directly from TechDialect.</p>
       </section>
     </div>
   </main>
@@ -136,7 +180,8 @@
         <a href="/learn/">Lessons</a>
         <a href="/learn/adults">Everyday Tech</a>
         <a href="/videos/">Videos</a>
-        <a href="/learn/progress">Progress</a>
+        <a href="/courses/">Courses</a>
+        <a href="/creator/">Creator Studio</a>
       </nav>
     </div>
   </footer>
