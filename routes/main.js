@@ -155,7 +155,45 @@ function renderDashboard(req, res, { result = null, lastQuery = "", lang = null,
 }
 
 // ── Landing & Docs & Manifest ────────────────────────────────────────────────
-router.get("/", (_req, res) => res.render("landing"));
+router.get("/", (_req, res) => {
+  const approvedLanguages = store.getApprovedLanguages();
+  const langCounts = store.getLangCounts();
+  let verifiedTermsCount = 0;
+  const languageBreakdown = approvedLanguages
+    .map((lang) => {
+      const total = langCounts[lang.name] || 0;
+      const verified = store.getVerifiedByLang(lang.name).length;
+      verifiedTermsCount += verified;
+      return {
+        name: lang.name,
+        total,
+        verified,
+        pctVerified: total > 0 ? Math.min(100, Math.round((verified * 100) / total)) : 0,
+      };
+    })
+    .sort((a, b) => b.verified - a.verified || b.total - a.total || a.name.localeCompare(b.name));
+
+  const totalTermsCount = store.countTranslations();
+  const contributorsCount = store.getAllUsers().filter((u) => u.approved === 1).length;
+  const coreLessonsCount = SCHOOL_LESSONS.length;
+  const adultLessonsCount = ADULT_LESSONS.length;
+
+  res.render("landing", {
+    landingStats: {
+      coreLessonsCount,
+      adultLessonsCount,
+      totalLessonsCount: coreLessonsCount + adultLessonsCount,
+      languagesCount: approvedLanguages.length,
+      totalTermsCount,
+      verifiedTermsCount,
+      openPromptsCount: Math.max(0, totalTermsCount - verifiedTermsCount),
+      contributorsCount,
+      publishedVideosCount: store.getVideosPublic().length,
+      publishedCoursesCount: store.getPublicCourses().length,
+      languageBreakdown,
+    },
+  });
+});
 router.get("/docs", (_req, res) => res.render("docs"));
 router.get("/manifest.json", (_req, res) => {
   res.sendFile(path.resolve(process.cwd(), "manifest.json"));
