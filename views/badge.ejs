@@ -82,6 +82,9 @@
 
       <div class="badge-level"><%= badgeLabel %> Contributor</div>
       <div class="badge-name"><%= username %></div>
+      <% if (typeof isFirstUser !== 'undefined' && isFirstUser) { %>
+      <div style="display:inline-block;margin:8px auto 0;padding:4px 10px;border-radius:6px;background:rgba(255,157,74,0.16);border:1px solid rgba(255,157,74,0.45);color:#ffd1a1;font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Founding · First User</div>
+      <% } %>
       <div class="badge-count"><%= contribCount %> translation<%= contribCount !== 1 ? 's' : '' %> contributed</div>
 
       <hr class="badge-divider">

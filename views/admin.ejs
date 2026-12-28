@@ -58,6 +58,8 @@
           <p>Approve contributors, review proposed languages and translations, manage messages, and monitor admin activity.</p>
         </div>
         <div class="action-row">
+          <a href="#smtp" class="btn btn-secondary btn-sm">SMTP settings</a>
+          <a href="#first-users" class="btn btn-secondary btn-sm">First users (<%= firstUsers.length %>)</a>
           <a href="/languages/propose" class="btn btn-secondary btn-sm">+ Add language</a>
           <a href="/admin/videos/" class="btn btn-primary btn-sm">Manage videos</a>
         </div>
@@ -84,6 +86,13 @@
       </div>
       <% } %>
 
+      <% if (user.needs_password_setup) { %>
+      <div class="alert alert-info mb-3" style="flex-wrap:wrap;justify-content:space-between;align-items:center">
+        <span><strong>Set your password:</strong> You signed in with a one-time login link. Set a password from your dashboard so you can sign in anytime with your username or email.</span>
+        <a href="/dashboard" class="btn btn-royal btn-sm">Go to set password</a>
+      </div>
+      <% } %>
+
       <div class="kpi-grid" aria-label="Admin summary metrics">
         <div class="kpi-card">
           <p class="kpi-label">Pending users</p>
@@ -100,6 +109,14 @@
         <div class="kpi-card">
           <p class="kpi-label">Active admins</p>
           <div class="kpi-value success"><%= adminCount %></div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">First users</p>
+          <div class="kpi-value"><%= firstUsers.length %></div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">SMTP mail</p>
+          <div class="kpi-value <%= smtpConfig.configured ? 'success' : 'accent' %>" style="font-size:1.25rem"><%= smtpConfig.configured ? 'Ready' : 'Setup' %></div>
         </div>
       </div>
 
@@ -271,6 +288,146 @@
         <% } %>
       </section>
 
+      <section class="table-card" id="first-users">
+        <div class="table-card-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2>First users</h2>
+            <span class="status-chip info"><%= firstUsers.length %> founding accounts</span>
+          </div>
+          <form method="POST" action="/admin/users/send-first-user-links" class="action-row" data-confirm="Email one-time login links to all <%= firstUsers.length %> first users?">
+            <input type="hidden" name="csrf_token" value="<%= csrf %>">
+            <select name="ttl_minutes" class="select" style="width:auto;min-width:120px;padding:6px 10px;font-size:0.82rem" aria-label="Link expiry">
+              <option value="1440" selected>Expires 24h</option>
+              <option value="60">Expires 1h</option>
+              <option value="10080">Expires 7d</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" <%= smtpConfig.configured ? '' : 'disabled' %>>Email all login links</button>
+          </form>
+        </div>
+        <% if (!smtpConfig.configured) { %>
+        <div style="padding:12px 20px;background:#fff8f0;border-bottom:1px solid #f2dfc8;font-size:0.86rem;color:#7a3e00">
+          Configure and save your <a href="#smtp" style="font-weight:700;color:var(--accent-ink)">SMTP settings below</a> before emailing login links.
+        </div>
+        <% } %>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>First user</th><th>Role</th><th>Access</th><th>Terms / Badge</th><th>Last link sent</th><th>Action</th></tr></thead>
+            <tbody>
+              <% firstUsers.forEach(function(u) {
+                const badge = userBadges[u.id] || { emoji: '—', label: '' };
+                const cnt = userContrib[u.id] || 0; %>
+              <tr>
+                <td class="mono muted"><%= u.id %></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <strong><%= u.username %></strong>
+                    <span class="status-chip info" style="font-size:0.7rem;padding:2px 7px">First user</span>
+                  </div>
+                  <span class="subject-sub"><%= u.email %></span>
+                </td>
+                <td><span class="tag-inline <%= u.role === 'admin' ? 'accent' : 'muted' %>"><%= u.role %></span></td>
+                <td>
+                  <span class="status-chip <%= u.needs_password_setup ? 'pending' : 'ok' %>">
+                    <%= u.needs_password_setup ? 'Link sign-in' : 'Password set' %>
+                  </span>
+                </td>
+                <td class="mono" style="font-size:0.84rem">
+                  <strong><%= cnt %></strong> <span style="font-family:var(--font-sans);font-weight:600"><%= badge.emoji %> <%= badge.label %></span>
+                </td>
+                <td class="mono muted" style="white-space:nowrap;font-size:0.8rem">
+                  <%= u.invite_sent_at ? u.invite_sent_at.slice(0, 16).replace('T', ' ') : 'Not sent' %>
+                </td>
+                <td>
+                  <form method="POST" action="/admin/users/<%= u.id %>/send-login-link" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <input type="hidden" name="ttl_minutes" value="1440">
+                    <button type="submit" class="btn btn-secondary btn-sm" <%= smtpConfig.configured ? '' : 'disabled' %>>Send link</button>
+                  </form>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="table-card" id="smtp">
+        <div class="table-card-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2>SMTP email settings</h2>
+            <span class="status-chip <%= smtpConfig.configured ? 'ok' : 'pending' %>"><%= smtpConfig.configured ? 'Configured' : 'Not configured' %></span>
+          </div>
+          <span class="small-note" style="margin:0">In-memory only — set <code class="code-inline">SMTP_*</code> secrets to persist across restarts.</span>
+        </div>
+        <div style="padding:22px">
+          <form method="POST" action="/admin/smtp" class="form-stack">
+            <input type="hidden" name="csrf_token" value="<%= csrf %>">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+              <div class="form-group">
+                <label for="smtp-host">SMTP host</label>
+                <input id="smtp-host" type="text" name="host" class="input" placeholder="smtp.gmail.com" value="<%= smtpConfig.host %>" required>
+              </div>
+              <div class="form-group">
+                <label for="smtp-port">Port</label>
+                <input id="smtp-port" type="number" name="port" class="input mono" min="1" max="65535" value="<%= smtpConfig.port %>" required>
+              </div>
+              <div class="form-group">
+                <label for="smtp-user">SMTP username</label>
+                <input id="smtp-user" type="text" name="user" class="input" placeholder="hello@silabs.com.ng" value="<%= smtpConfig.user %>" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="smtp-pass">SMTP password / app password</label>
+                <input id="smtp-pass" type="password" name="pass" class="input" placeholder="<%= smtpConfig.hasPassword ? 'Saved (leave blank to keep)' : 'Enter app password' %>" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                <label for="smtp-from-email">From email</label>
+                <input id="smtp-from-email" type="email" name="from_email" class="input" placeholder="noreply@silabs.com.ng" value="<%= smtpConfig.fromEmail %>" required>
+              </div>
+              <div class="form-group">
+                <label for="smtp-from-name">From name</label>
+                <input id="smtp-from-name" type="text" name="from_name" class="input" placeholder="TechDialect · Silab & Co" value="<%= smtpConfig.fromName %>" maxlength="80">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:end">
+              <div class="form-group">
+                <label for="smtp-app-url">App base URL for login links</label>
+                <input id="smtp-app-url" type="url" name="app_url" class="input" placeholder="<%= defaultAppUrl %>" value="<%= smtpConfig.appUrl %>">
+                <span class="form-help">Defaults to <code class="code-inline"><%= defaultAppUrl %></code> if left blank.</span>
+              </div>
+              <div class="form-group" style="display:flex;flex-direction:row;align-items:center;gap:18px;padding-bottom:10px;flex-wrap:wrap">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;margin:0">
+                  <input type="checkbox" name="secure" value="1" <%= smtpConfig.secure ? 'checked' : '' %>>
+                  Use SSL/TLS (port 465)
+                </label>
+                <% if (smtpConfig.hasPassword) { %>
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--muted);margin:0">
+                  <input type="checkbox" name="clear_pass" value="1">
+                  Clear saved password
+                </label>
+                <% } %>
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-royal">Save SMTP settings</button>
+              <% if (smtpConfig.updatedAt) { %>
+              <span class="small-note mono">Updated <%= smtpConfig.updatedAt.slice(0, 16).replace('T', ' ') %> UTC</span>
+              <% } %>
+            </div>
+          </form>
+
+          <hr style="border:0;border-top:1px solid #e6ebf5;margin:20px 0">
+
+          <form method="POST" action="/admin/smtp/test" class="action-row" style="align-items:end;flex-wrap:wrap">
+            <input type="hidden" name="csrf_token" value="<%= csrf %>">
+            <div class="form-group" style="flex:1;min-width:220px;margin:0">
+              <label for="smtp-test-email">Send a test email</label>
+              <input id="smtp-test-email" type="email" name="test_email" class="input" placeholder="you@silabs.com.ng" value="<%= user.email %>" required>
+            </div>
+            <button type="submit" class="btn btn-secondary" <%= smtpConfig.configured ? '' : 'disabled' %>>Send test email</button>
+          </form>
+        </div>
+      </section>
+
       <section class="table-card">
         <div class="table-card-head">
           <h2>All users</h2>
@@ -278,14 +435,17 @@
         </div>
         <div class="table-scroll">
           <table class="data-table">
-            <thead><tr><th>#</th><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Terms</th><th>Badge</th></tr></thead>
+            <thead><tr><th>#</th><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Terms</th><th>Badge</th><th>Login link</th></tr></thead>
             <tbody>
               <% allUsers.forEach(function(u) {
                 const badge = userBadges[u.id] || { emoji: '—', label: '' }; %>
               <tr>
                 <td class="mono muted"><%= u.id %></td>
                 <td>
-                  <strong><%= u.username %></strong>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <strong><%= u.username %></strong>
+                    <% if (u.is_first_user) { %><span class="status-chip info" style="font-size:0.68rem;padding:2px 6px">First user</span><% } %>
+                  </div>
                   <span class="subject-sub"><%= u.email %></span>
                 </td>
                 <td>
@@ -310,6 +470,15 @@
                 <td class="mono muted"><%= u.created_at.slice(0, 10) %></td>
                 <td class="mono muted"><%= userContrib[u.id] || 0 %></td>
                 <td style="font-size:0.86rem;font-weight:600"><%= badge.emoji %> <%= badge.label %></td>
+                <td>
+                  <% if (u.approved) { %>
+                  <form method="POST" action="/admin/users/<%= u.id %>/send-login-link" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                    <input type="hidden" name="ttl_minutes" value="1440">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="padding:4px 9px;font-size:0.74rem" <%= smtpConfig.configured ? '' : 'disabled' %>>Send link</button>
+                  </form>
+                  <% } else { %><span class="muted">—</span><% } %>
+                </td>
               </tr>
               <% }); %>
             </tbody>

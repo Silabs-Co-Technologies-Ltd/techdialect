@@ -66,7 +66,10 @@
     <section class="dash-hero">
       <div class="container dash-hero-grid">
         <div>
-          <p class="hero-eyebrow"><%= user.role === 'admin' ? 'Admin · Learning & Dataset Portal' : 'Learner Dashboard · silabs.com.ng' %></p>
+          <p class="hero-eyebrow">
+            <%= user.role === 'admin' ? 'Admin · Learning & Dataset Portal' : 'Learner Dashboard · silabs.com.ng' %>
+            <% if (user.is_first_user) { %> · Founding / First User<% } %>
+          </p>
           <h1>Welcome back, <%= user.username %>.</h1>
           <p>Continue learning at your own pace across <%= totalLessons %> open lessons, watch community video tutorials, or contribute translations and tutorials to grow the platform.</p>
           <div class="hero-actions" style="margin-top:18px">
@@ -114,6 +117,13 @@
           <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
         </div>
         <% }); %>
+      </div>
+      <% } %>
+
+      <% if (user.needs_password_setup) { %>
+      <div class="alert alert-info mt-2" style="flex-wrap:wrap;justify-content:space-between;align-items:center">
+        <span><strong>Set a password:</strong> You signed in with a login link. Set your own password so you can sign in anytime with your email or username.</span>
+        <button type="button" class="btn btn-royal btn-sm" data-open-modal="pwModal">Set password</button>
       </div>
       <% } %>
 
@@ -588,25 +598,30 @@
   <div class="modal-backdrop" id="pwModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 id="pwModalTitle">Change password</h2>
+        <h2 id="pwModalTitle"><%= user.needs_password_setup ? 'Set your password' : 'Change password' %></h2>
         <button type="button" class="alert-close" data-close-modal="pwModal" aria-label="Close">&times;</button>
       </div>
       <form method="POST" action="/change_password" class="form-stack">
         <input type="hidden" name="csrf_token" value="<%= csrf %>">
+        <% if (!user.needs_password_setup) { %>
         <div class="form-group">
           <label for="cur-pw">Current password</label>
           <input id="cur-pw" type="password" name="current_password" class="input" required>
         </div>
+        <% } %>
         <div class="form-group">
           <label for="new-pw">New password</label>
           <input id="new-pw" type="password" name="new_password" class="input" required minlength="12">
+          <% if (user.needs_password_setup) { %>
+          <span class="form-help">At least 12 characters with upper &amp; lower case letters and a number.</span>
+          <% } %>
         </div>
         <div class="form-group">
           <label for="cnf-pw">Confirm new password</label>
           <input id="cnf-pw" type="password" name="confirm_password" class="input" required minlength="12">
         </div>
         <div class="action-row">
-          <button type="submit" class="btn btn-primary" style="flex:1">Update password</button>
+          <button type="submit" class="btn btn-primary" style="flex:1"><%= user.needs_password_setup ? 'Save password' : 'Update password' %></button>
           <button type="button" class="btn btn-secondary" data-close-modal="pwModal">Cancel</button>
         </div>
       </form>

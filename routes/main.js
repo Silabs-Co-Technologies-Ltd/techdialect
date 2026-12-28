@@ -13,6 +13,14 @@ import {
 } from "../data/catalog.js";
 import { parseCsv, toCsv } from "../lib/csv.js";
 import {
+  buildBaseUrl,
+  getSmtpPublicConfig,
+  isSmtpConfigured,
+  sendLoginLinkEmail,
+  sendTestEmail,
+  updateSmtpConfig,
+} from "../lib/mailer.js";
+import {
   consumeFlashes,
   ensureCsrf,
   flash,
@@ -34,8 +42,15 @@ const DEFAULT_ADMIN_USERNAME = () => process.env.BOOTSTRAP_ADMIN_USERNAME || "";
 const DUMMY_HASH = bcrypt.hashSync("techdialect-timing-pad-not-a-real-password", 10);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const ALLOWED_LINK_TTLS = new Set([60, 1440, 10080]);
+
+function parseLinkTtl(raw) {
+  const n = Number.parseInt(String(raw || "1440"), 10);
+  return ALLOWED_LINK_TTLS.has(n) ? n : 1440;
+}
+
 function canClaimFirstAdmin() {
-  return !store.hasAdmin() && !store.isEnvAdminConfigured();
+  return !store.hasPasswordAdmin() && !store.isEnvAdminConfigured();
 }
 
 function isStrongPassword(password) {
@@ -160,10 +175,10 @@ router.get("/login", noStore, (req, res) => {
 router.post("/login", noStore, requireCsrf, async (req, res) => {
   const username = String(req.body.username || "").trim();
   const password = String(req.body.password || "");
-  const u = store.getUserByName(username);
-  const hashToCheck = u ? u.password_hash : DUMMY_HASH;
+  const u = store.getUserByIdentifier(username);
+  const hashToCheck = u && u.password_hash ? u.password_hash : DUMMY_HASH;
   const passwordOk = await bcrypt.compare(password, hashToCheck);
-  if (!u || !passwordOk) {
+  if (!u || !u.password_hash || !passwordOk) {
     if (u && u.role === "admin") {
       store.logAdminAction({
         actorId: u.id,
@@ -173,7 +188,13 @@ router.post("/login", noStore, requireCsrf, async (req, res) => {
         outcome: "denied",
       });
     }
-    flash(req, "danger", "Invalid username or password.");
+    flash(
+      req,
+      "danger",
+      u && !u.password_hash
+        ? "This account uses a sign-in link first. Ask an admin to email your login link, then set a password."
+        : "Invalid username or password."
+    );
     return res.redirect("/login");
   }
   if (!u.approved) {
@@ -198,6 +219,54 @@ router.post("/login", noStore, requireCsrf, async (req, res) => {
       });
     }
     flash(req, "success", `Welcome back, ${u.username}!`);
+    res.redirect(u.role === "admin" ? "/admin" : "/dashboard");
+  });
+});
+
+// ── One-time Magic Login Links ───────────────────────────────────────────────
+router.get("/auth/magic", noStore, (req, res) => {
+  const token = String(req.query.token || "").trim();
+  const found = store.peekLoginToken(token);
+  res.render("magic_login", {
+    csrf: ensureCsrf(req),
+    valid: Boolean(found),
+    targetUser: found ? found.user : null,
+    token: found ? token : "",
+  });
+});
+
+router.post("/auth/magic", noStore, requireCsrf, (req, res) => {
+  const token = String(req.body.token || "").trim();
+  const u = store.consumeLoginToken(token);
+  if (!u) {
+    flash(req, "danger", "This sign-in link is invalid, expired, or has already been used.");
+    return res.redirect("/login");
+  }
+  req.session.regenerate((err) => {
+    if (err) {
+      flash(req, "danger", "Could not start session.");
+      return res.redirect("/login");
+    }
+    req.session.userId = u.id;
+    req.session.username = u.username;
+    req.session.role = u.role;
+    store.logAdminAction({
+      actorId: u.id,
+      actorName: u.username,
+      action: u.role === "admin" ? "admin.login_magic" : "auth.login_magic",
+      target: "POST /auth/magic",
+      outcome: "ok",
+    });
+    const welcome = u.is_first_user
+      ? `Welcome back, ${u.username}! You're recognized as one of TechDialect's first users.`
+      : `Welcome, ${u.username}!`;
+    flash(
+      req,
+      "success",
+      u.needs_password_setup
+        ? `${welcome} You can set a password anytime from your dashboard.`
+        : welcome
+    );
     res.redirect(u.role === "admin" ? "/admin" : "/dashboard");
   });
 });
@@ -337,14 +406,34 @@ router.post("/change_password", loginRequired, requireCsrf, async (req, res) => 
   const currentPw = String(req.body.current_password || "");
   const newPw = String(req.body.new_password || "");
   const confirmPw = String(req.body.confirm_password || "");
-  if (!(await bcrypt.compare(currentPw, u.password_hash))) {
+  const settingInitial = Boolean(u.needs_password_setup || !u.password_hash);
+  if (!settingInitial && !(await bcrypt.compare(currentPw, u.password_hash))) {
     flash(req, "danger", "Current password is incorrect.");
-  } else if (newPw.length < 12 || newPw.length > 256) {
-    flash(req, "danger", "New password must be 12 to 256 characters.");
+  } else if (settingInitial ? !isStrongPassword(newPw) : newPw.length < 12 || newPw.length > 256) {
+    flash(
+      req,
+      "danger",
+      settingInitial
+        ? "Use 12+ characters with at least one uppercase letter, lowercase letter, and number."
+        : "New password must be 12 to 256 characters."
+    );
   } else if (newPw !== confirmPw) {
     flash(req, "danger", "New passwords do not match.");
   } else {
     store.updatePassword(u.id, await bcrypt.hash(newPw, 10));
+    if (u.role === "admin") {
+      store.logAdminAction({
+        actorId: u.id,
+        actorName: u.username,
+        action: settingInitial ? "admin.password_set" : "admin.password_changed",
+        target: u.username,
+        outcome: "ok",
+      });
+    }
+    if (settingInitial) {
+      flash(req, "success", "Password saved! You can now sign in with your username or email and password.");
+      return res.redirect(u.role === "admin" ? "/admin" : "/dashboard");
+    }
     req.session.destroy(() => res.redirect("/login"));
     return;
   }
@@ -380,6 +469,7 @@ router.get("/badge/:username", (req, res) => {
     nextEmoji,
     nextColour,
     userPhoto: store.getPhoto(u.id),
+    isFirstUser: Boolean(u.is_first_user),
   });
 });
 
@@ -656,7 +746,159 @@ router.get("/admin", noStore, loginRequired, adminRequired, (req, res) => {
     auditLog: store.getAuditLog(30),
     envAdminConfigured: store.isEnvAdminConfigured(),
     ephemeralSecret: !process.env.SECRET_KEY,
+    smtpConfig: getSmtpPublicConfig(),
+    firstUsers: store.getFirstUsers(),
+    defaultAppUrl: buildBaseUrl(req),
   });
+});
+
+// ── Admin SMTP & Magic Login Links ───────────────────────────────────────────
+router.post("/admin/smtp", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const result = updateSmtpConfig(req.body || {});
+  if (!result.ok) {
+    flash(req, "danger", result.error);
+    return res.redirect("/admin#smtp");
+  }
+  store.logAdminAction({
+    actorId: req.currentUser.id,
+    actorName: req.currentUser.username,
+    action: "smtp.updated",
+    target: `${result.config.host}:${result.config.port}`,
+    outcome: "ok",
+  });
+  flash(req, "success", `SMTP settings saved (${result.config.host}:${result.config.port}).`);
+  res.redirect("/admin#smtp");
+});
+
+router.post("/admin/smtp/test", noStore, loginRequired, adminRequired, requireCsrf, async (req, res) => {
+  const toEmail = String(req.body.test_email || req.currentUser.email || "").trim();
+  try {
+    await sendTestEmail(toEmail);
+    store.logAdminAction({
+      actorId: req.currentUser.id,
+      actorName: req.currentUser.username,
+      action: "smtp.test_sent",
+      target: toEmail,
+      outcome: "ok",
+    });
+    flash(req, "success", `Test email sent to ${toEmail}.`);
+  } catch (err) {
+    store.logAdminAction({
+      actorId: req.currentUser.id,
+      actorName: req.currentUser.username,
+      action: "smtp.test_failed",
+      target: toEmail,
+      outcome: "error",
+    });
+    flash(req, "danger", `SMTP test failed: ${err.message}`);
+  }
+  res.redirect("/admin#smtp");
+});
+
+router.post("/admin/users/:uid/send-login-link", noStore, loginRequired, adminRequired, requireCsrf, async (req, res) => {
+  const uid = parsePositiveId(req.params.uid);
+  if (!uid) {
+    flash(req, "danger", "Invalid user ID.");
+    return res.redirect("/admin#first-users");
+  }
+  const target = store.getUser(uid);
+  if (!target || !target.approved) {
+    flash(req, "warning", "Active user not found.");
+    return res.redirect("/admin#first-users");
+  }
+  if (!isSmtpConfigured()) {
+    flash(req, "warning", "Configure SMTP settings first before sending login links.");
+    return res.redirect("/admin#smtp");
+  }
+  const ttlMinutes = parseLinkTtl(req.body.ttl_minutes);
+  const issued = store.createLoginToken(target.id, {
+    createdBy: req.currentUser.id,
+    ttlMinutes,
+  });
+  const loginUrl = `${buildBaseUrl(req)}/auth/magic?token=${encodeURIComponent(issued.token)}`;
+  try {
+    await sendLoginLinkEmail({
+      toEmail: target.email,
+      username: target.username,
+      loginUrl,
+      expiresMinutes: issued.ttl_minutes,
+      isFirstUser: Boolean(target.is_first_user),
+      role: target.role,
+    });
+    store.markInviteSent(target.id);
+    store.logAdminAction({
+      actorId: req.currentUser.id,
+      actorName: req.currentUser.username,
+      action: "auth.login_link_sent",
+      target: `${target.username} (${target.email})`,
+      outcome: "ok",
+    });
+    flash(req, "success", `Login link emailed to ${target.username} (${target.email}).`);
+  } catch (err) {
+    store.logAdminAction({
+      actorId: req.currentUser.id,
+      actorName: req.currentUser.username,
+      action: "auth.login_link_failed",
+      target: target.username,
+      outcome: "error",
+    });
+    flash(req, "danger", `Could not send email to ${target.email}: ${err.message}`);
+  }
+  res.redirect("/admin#first-users");
+});
+
+router.post("/admin/users/send-first-user-links", noStore, loginRequired, adminRequired, requireCsrf, async (req, res) => {
+  if (!isSmtpConfigured()) {
+    flash(req, "warning", "Configure SMTP settings first before sending login links.");
+    return res.redirect("/admin#smtp");
+  }
+  const firstUsers = store.getFirstUsers().filter((u) => u.approved);
+  if (!firstUsers.length) {
+    flash(req, "info", "No active first users found.");
+    return res.redirect("/admin#first-users");
+  }
+  const ttlMinutes = parseLinkTtl(req.body.ttl_minutes);
+  const baseUrl = buildBaseUrl(req);
+  let sent = 0;
+  const failed = [];
+  for (const target of firstUsers) {
+    const issued = store.createLoginToken(target.id, {
+      createdBy: req.currentUser.id,
+      ttlMinutes,
+    });
+    const loginUrl = `${baseUrl}/auth/magic?token=${encodeURIComponent(issued.token)}`;
+    try {
+      await sendLoginLinkEmail({
+        toEmail: target.email,
+        username: target.username,
+        loginUrl,
+        expiresMinutes: issued.ttl_minutes,
+        isFirstUser: true,
+        role: target.role,
+      });
+      store.markInviteSent(target.id);
+      sent++;
+    } catch {
+      failed.push(target.username);
+    }
+  }
+  store.logAdminAction({
+    actorId: req.currentUser.id,
+    actorName: req.currentUser.username,
+    action: "auth.login_link_bulk",
+    target: `${sent} sent, ${failed.length} failed`,
+    outcome: failed.length ? "partial" : "ok",
+  });
+  if (failed.length) {
+    flash(
+      req,
+      sent > 0 ? "warning" : "danger",
+      `Sent ${sent} login link(s). Failed for: ${failed.join(", ")}. Check SMTP settings and try again.`
+    );
+  } else {
+    flash(req, "success", `Login links emailed to all ${sent} first users!`);
+  }
+  res.redirect("/admin#first-users");
 });
 
 router.post("/admin/approve/:uid", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="referrer" content="no-referrer">
+  <title>TechDialect — Sign-in link</title>
+  <link rel="icon" type="image/jpeg" href="/assets/aistudio/silabslogo_836e8a9b.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/learn.css">
+  <link rel="stylesheet" href="/assets/brand.css">
+</head>
+<body class="auth-page">
+  <header class="auth-topbar">
+    <a class="brand" href="/" aria-label="TechDialect home">
+      <span class="brand-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd"></span>
+      <span class="brand-wordmark">tech<span>dialect</span>.</span>
+    </a>
+    <a class="auth-topbar-link" href="/learn/">Browse free lessons →</a>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo"><img src="/assets/aistudio/silabslogo_836e8a9b.jpg" alt="Silab &amp; Co Technologies Ltd logo"></div>
+        <h1>tech<span style="color:var(--accent)">dialect</span>.</h1>
+        <p>A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a></p>
+      </div>
+
+      <% if (valid && targetUser) { %>
+        <div class="alert alert-info mb-2" style="display:block;text-align:center">
+          <% if (targetUser.is_first_user) { %>
+            <strong>Founding / First User</strong> ·
+          <% } %>
+          One-time sign-in link ready for <strong><%= targetUser.username %></strong>.
+        </div>
+        <form method="POST" action="/auth/magic" class="form-stack">
+          <input type="hidden" name="csrf_token" value="<%= csrf %>">
+          <input type="hidden" name="token" value="<%= token %>">
+          <p class="small-note" style="text-align:center;line-height:1.55">
+            Click below to sign in to your <strong><%= targetUser.role === 'admin' ? 'Admin Console' : 'Learning Dashboard' %></strong>.
+            This link works once and expires automatically.
+          </p>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">
+            Continue as <%= targetUser.username %> →
+          </button>
+        </form>
+        <p class="auth-switch"><a href="/login">Use username and password instead</a></p>
+      <% } else { %>
+        <div class="alert alert-danger mb-2" style="display:block;text-align:center">
+          This sign-in link is invalid, expired, or has already been used.
+        </div>
+        <p class="small-note" style="text-align:center;line-height:1.55;margin-bottom:18px">
+          Ask a TechDialect administrator to send you a fresh login link, or sign in with your password.
+        </p>
+        <a href="/login" class="btn btn-primary" style="width:100%;text-align:center;padding:12px">Go to sign in</a>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="auth-foot">
+    © TechDialect · A product of <a href="https://silabs.com.ng" target="_blank" rel="noopener noreferrer">silabs.com.ng</a> · Silab &amp; Co Technologies Ltd
+  </footer>
+</body>
+</html>
