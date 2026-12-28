@@ -59,6 +59,7 @@
         </div>
         <div class="action-row">
           <a href="#smtp" class="btn btn-secondary btn-sm">SMTP settings</a>
+          <a href="#email-templates" class="btn btn-secondary btn-sm">Email templates</a>
           <a href="#first-users" class="btn btn-secondary btn-sm">First users (<%= firstUsers.length %>)</a>
           <a href="/languages/propose" class="btn btn-secondary btn-sm">+ Add language</a>
           <a href="/admin/videos/" class="btn btn-primary btn-sm">Manage videos</a>
@@ -428,6 +429,108 @@
         </div>
       </section>
 
+      <section class="table-card" id="email-templates">
+        <div class="table-card-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2>Email template editor</h2>
+            <span class="status-chip info">Plain-text · auto-escaped</span>
+          </div>
+          <span class="small-note" style="margin:0">Click any variable chip below to insert it into the active field.</span>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Email templates">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-et-tab="et-first_user_welcome">First users welcome</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-et-tab="et-login_link">Standard login link</button>
+        </div>
+
+        <% [emailTemplates.first_user_welcome, emailTemplates.login_link].forEach(function(tpl, idx) { %>
+        <div id="et-<%= tpl.key %>" class="et-panel" role="tabpanel" <%= idx === 0 ? '' : 'hidden' %> style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+            <div>
+              <h3 style="font-size:1.05rem;margin:0 0 3px"><%= tpl.name %></h3>
+              <p class="small-note" style="margin:0"><%= tpl.description %></p>
+            </div>
+            <% if (tpl.updatedAt) { %>
+            <span class="status-chip ok">Customized · <%= tpl.updatedAt.slice(0, 16).replace('T', ' ') %> UTC</span>
+            <% } else { %>
+            <span class="status-chip neutral">Default template</span>
+            <% } %>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" aria-label="Insert merge variable">
+            <% templatePlaceholders.forEach(function(ph) { %>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;font-size:0.75rem;font-family:var(--font-mono)" data-insert-var="{{<%= ph.key %>}}" data-template-key="<%= tpl.key %>" title="<%= ph.label %>">{{<%= ph.key %>}}</button>
+            <% }); %>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start">
+            <form method="POST" action="/admin/email-templates/<%= tpl.key %>" class="form-stack" data-et-form="<%= tpl.key %>">
+              <input type="hidden" name="csrf_token" value="<%= csrf %>">
+              <div class="form-group">
+                <label for="et-subject-<%= tpl.key %>">Email subject</label>
+                <input id="et-subject-<%= tpl.key %>" type="text" name="subject" class="input" maxlength="160" value="<%= tpl.subject %>" required data-et-field="subject">
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+                <div class="form-group">
+                  <label for="et-badge-<%= tpl.key %>">Header badge</label>
+                  <input id="et-badge-<%= tpl.key %>" type="text" name="badge_label" class="input" maxlength="40" value="<%= tpl.badge_label %>" data-et-field="badge_label">
+                </div>
+                <div class="form-group">
+                  <label for="et-btn-<%= tpl.key %>">Button label</label>
+                  <input id="et-btn-<%= tpl.key %>" type="text" name="button_label" class="input" maxlength="60" value="<%= tpl.button_label %>" required data-et-field="button_label">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="et-heading-<%= tpl.key %>">Greeting / heading</label>
+                <input id="et-heading-<%= tpl.key %>" type="text" name="heading" class="input" maxlength="120" value="<%= tpl.heading %>" required data-et-field="heading">
+              </div>
+              <div class="form-group">
+                <label for="et-body-<%= tpl.key %>">Message body</label>
+                <textarea id="et-body-<%= tpl.key %>" name="body" class="textarea" rows="5" maxlength="2000" required data-et-field="body"><%= tpl.body %></textarea>
+                <span class="form-help">Leave a blank line between paragraphs. HTML tags are escaped automatically.</span>
+              </div>
+              <div class="form-group">
+                <label for="et-footer-<%= tpl.key %>">Footer / expiry note</label>
+                <textarea id="et-footer-<%= tpl.key %>" name="footer_note" class="textarea" rows="2" maxlength="400" data-et-field="footer_note"><%= tpl.footer_note %></textarea>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn btn-royal">Save template</button>
+              </div>
+            </form>
+
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px">Live preview (sample data)</div>
+              <div style="background:#f5f7fc;border:1px solid #dfe5f2;border-radius:14px;padding:14px" data-et-preview="<%= tpl.key %>">
+                <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #dfe5f2">
+                  <strong>Subject:</strong> <span data-pv="subject"></span>
+                </div>
+                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">
+                  <div style="background:#1a1a2e;padding:14px 18px;color:#ffffff">
+                    <div style="font-weight:800;font-size:1rem">tech<span style="color:#ff9d4a">dialect</span>.</div>
+                    <div style="font-size:0.72rem;color:#c8d2ea;margin-top:2px">A product of silabs.com.ng · Silab &amp; Co Technologies Ltd</div>
+                  </div>
+                  <div style="padding:18px;color:#1a1a2e">
+                    <span data-pv="badge_label" style="display:inline-block;background:#eef2ff;color:#1e2fa3;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:6px;margin-bottom:10px"></span>
+                    <div data-pv="heading" style="font-weight:800;font-size:1.08rem;margin:0 0 10px"></div>
+                    <div data-pv="body" style="font-size:0.88rem;line-height:1.55;color:#334155"></div>
+                    <div style="margin:14px 0">
+                      <span data-pv="button_label" style="display:inline-block;background:#e85d04;color:#ffffff;font-weight:700;font-size:0.85rem;padding:9px 16px;border-radius:8px"></span>
+                    </div>
+                    <div data-pv="footer_note" style="font-size:0.76rem;line-height:1.5;color:#64748b;margin-bottom:8px"></div>
+                    <div style="font-size:0.72rem;line-height:1.45;color:#64748b;word-break:break-all">Or copy and paste this link:<br><span data-pv="login_url"></span></div>
+                  </div>
+                </div>
+              </div>
+              <form method="POST" action="/admin/email-templates/<%= tpl.key %>/reset" class="mt-2" data-confirm="Reset '<%= tpl.name %>' back to the default wording?">
+                <input type="hidden" name="csrf_token" value="<%= csrf %>">
+                <button type="submit" class="btn btn-secondary btn-sm">Reset to default</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </section>
+
       <section class="table-card">
         <div class="table-card-head">
           <h2>All users</h2>
@@ -572,6 +675,116 @@
     btn.addEventListener('click', function() {
       const box = btn.closest('.alert');
       if (box) box.remove();
+    });
+  });
+
+  // Email template tabs, variable insertion, and safe live preview (textContent only)
+  const sampleBase = <%- JSON.stringify(defaultAppUrl).replace(/</g, '\\u003c') %>;
+  const sampleVars = {
+    first_user_welcome: {
+      username: 'Johnitex',
+      email: 'aondoawasejohn@gmail.com',
+      role: 'admin',
+      destination: 'Admin Console',
+      expiry: '24 hours',
+      login_url: sampleBase + '/auth/magic?token=sample-one-time-token',
+      app_url: sampleBase,
+      org_name: 'Silab & Co Technologies Ltd',
+    },
+    login_link: {
+      username: 'Ada',
+      email: 'ada@example.com',
+      role: 'user',
+      destination: 'Learning Dashboard',
+      expiry: '24 hours',
+      login_url: sampleBase + '/auth/magic?token=sample-one-time-token',
+      app_url: sampleBase,
+      org_name: 'Silab & Co Technologies Ltd',
+    },
+  };
+
+  function applySampleVars(text, vars) {
+    return String(text || '').replace(/\{\{([a-z_]+)\}\}/g, function(m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m;
+    });
+  }
+
+  function renderPreview(key) {
+    const form = document.querySelector('[data-et-form="' + key + '"]');
+    const preview = document.querySelector('[data-et-preview="' + key + '"]');
+    if (!form || !preview) return;
+    const vars = sampleVars[key] || sampleVars.login_link;
+    ['subject', 'badge_label', 'heading', 'button_label', 'footer_note'].forEach(function(field) {
+      const input = form.querySelector('[data-et-field="' + field + '"]');
+      const out = preview.querySelector('[data-pv="' + field + '"]');
+      if (!input || !out) return;
+      const val = applySampleVars(input.value, vars).trim();
+      out.textContent = val;
+      if (field === 'badge_label' || field === 'footer_note') {
+        out.style.display = val ? '' : 'none';
+      }
+    });
+    const bodyInput = form.querySelector('[data-et-field="body"]');
+    const bodyOut = preview.querySelector('[data-pv="body"]');
+    if (bodyInput && bodyOut) {
+      bodyOut.textContent = '';
+      const blocks = applySampleVars(bodyInput.value, vars).split(/\n{2,}/);
+      blocks.forEach(function(block) {
+        const trimmed = block.trim();
+        if (!trimmed) return;
+        const p = document.createElement('p');
+        p.style.margin = '0 0 10px';
+        const lines = trimmed.split(/\n/);
+        lines.forEach(function(line, idx) {
+          if (idx > 0) p.appendChild(document.createElement('br'));
+          p.appendChild(document.createTextNode(line));
+        });
+        bodyOut.appendChild(p);
+      });
+    }
+    const urlOut = preview.querySelector('[data-pv="login_url"]');
+    if (urlOut) urlOut.textContent = vars.login_url;
+  }
+
+  let activeEtInput = null;
+  document.querySelectorAll('[data-et-form]').forEach(function(form) {
+    const key = form.getAttribute('data-et-form');
+    form.querySelectorAll('[data-et-field]').forEach(function(el) {
+      el.addEventListener('focus', function() { activeEtInput = el; });
+      el.addEventListener('input', function() { renderPreview(key); });
+    });
+    renderPreview(key);
+  });
+
+  document.querySelectorAll('[data-et-tab]').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      const targetId = tab.getAttribute('data-et-tab');
+      tab.closest('.tab-bar').querySelectorAll('[data-et-tab]').forEach(function(b) {
+        b.setAttribute('aria-selected', b === tab ? 'true' : 'false');
+      });
+      document.querySelectorAll('.et-panel').forEach(function(panel) {
+        panel.hidden = panel.id !== targetId;
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-insert-var]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const key = btn.getAttribute('data-template-key');
+      const token = btn.getAttribute('data-insert-var');
+      const form = document.querySelector('[data-et-form="' + key + '"]');
+      if (!form) return;
+      const target = activeEtInput && form.contains(activeEtInput)
+        ? activeEtInput
+        : form.querySelector('[data-et-field="body"]');
+      if (!target) return;
+      const start = target.selectionStart != null ? target.selectionStart : target.value.length;
+      const end = target.selectionEnd != null ? target.selectionEnd : start;
+      target.value = target.value.slice(0, start) + token + target.value.slice(end);
+      target.focus();
+      const pos = start + token.length;
+      target.setSelectionRange(pos, pos);
+      renderPreview(key);
     });
   });
   </script>

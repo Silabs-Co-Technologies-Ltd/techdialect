@@ -13,11 +13,15 @@ import {
 } from "../data/catalog.js";
 import { parseCsv, toCsv } from "../lib/csv.js";
 import {
+  TEMPLATE_PLACEHOLDERS,
   buildBaseUrl,
+  getEmailTemplates,
   getSmtpPublicConfig,
   isSmtpConfigured,
+  resetEmailTemplate,
   sendLoginLinkEmail,
   sendTestEmail,
+  updateEmailTemplate,
   updateSmtpConfig,
 } from "../lib/mailer.js";
 import {
@@ -749,7 +753,46 @@ router.get("/admin", noStore, loginRequired, adminRequired, (req, res) => {
     smtpConfig: getSmtpPublicConfig(),
     firstUsers: store.getFirstUsers(),
     defaultAppUrl: buildBaseUrl(req),
+    emailTemplates: getEmailTemplates(),
+    templatePlaceholders: TEMPLATE_PLACEHOLDERS,
   });
+});
+
+// ── Admin Email Template Editor ──────────────────────────────────────────────
+router.post("/admin/email-templates/:key", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const key = String(req.params.key || "").trim();
+  const result = updateEmailTemplate(key, req.body || {});
+  if (!result.ok) {
+    flash(req, "danger", result.error);
+    return res.redirect("/admin#email-templates");
+  }
+  store.logAdminAction({
+    actorId: req.currentUser.id,
+    actorName: req.currentUser.username,
+    action: "email_template.updated",
+    target: key,
+    outcome: "ok",
+  });
+  flash(req, "success", `Saved "${result.template.name}" email template.`);
+  res.redirect("/admin#email-templates");
+});
+
+router.post("/admin/email-templates/:key/reset", noStore, loginRequired, adminRequired, requireCsrf, (req, res) => {
+  const key = String(req.params.key || "").trim();
+  const result = resetEmailTemplate(key);
+  if (!result.ok) {
+    flash(req, "danger", result.error);
+    return res.redirect("/admin#email-templates");
+  }
+  store.logAdminAction({
+    actorId: req.currentUser.id,
+    actorName: req.currentUser.username,
+    action: "email_template.reset",
+    target: key,
+    outcome: "ok",
+  });
+  flash(req, "info", `Reset "${result.template.name}" to the default template.`);
+  res.redirect("/admin#email-templates");
 });
 
 // ── Admin SMTP & Magic Login Links ───────────────────────────────────────────
